@@ -215,7 +215,9 @@
 
     /* ---------- Parallax depth: hero layers, imagery, facts band ---------- */
     var parallaxMQ = window.matchMedia("(min-width: 881px)");
-    var parallaxOn = !reduceMotion && !lowPower && parallaxMQ.matches;
+    var smallMQ = window.matchMedia("(max-width: 880px)");
+    function mFactor() { return smallMQ.matches ? 0.55 : 1; }
+    var parallaxOn = !reduceMotion && !lowPower;
     var heroSection = document.querySelector(".upper-page");
     var parImages = Array.prototype.slice.call(document.querySelectorAll(
         ".about-images img, .work-box img, .news-image img, .karya-cover img, .foto-item img"
@@ -225,8 +227,8 @@
     var factsBand = document.querySelector(".facts");
 
     function parLimit(el) {
-        if (el.closest(".foto-item")) return 10;
-        return 18;
+        if (el.closest(".foto-item")) return 10 * mFactor();
+        return 18 * mFactor();
     }
 
     function parSpeed(el) {
@@ -294,7 +296,7 @@
     }
 
     function syncParallax() {
-        parallaxOn = !reduceMotion && !lowPower && parallaxMQ.matches;
+        parallaxOn = !reduceMotion && !lowPower;
         if (!parallaxOn) clearParallax();
         else { measureParallax(); updateParallax(window.scrollY || window.pageYOffset); }
     }
@@ -988,7 +990,8 @@
                     if (Math.abs(c) > vh * 1.1 + 240) return;
                     off = -c * it.speed;
                 }
-                off = clamp(off, -it.lim, it.lim);
+                var k = mFactor();
+                off = clamp(off * k, -it.lim * k, it.lim * k);
                 it.el.style.translate = "0 " + off.toFixed(1) + "px";
             });
         }
@@ -1052,6 +1055,27 @@
                     hero.classList.remove("fx-hover");
                     heroState.kick();
                 });
+            }
+            if (!fine) {
+                var touchAim = function (e) {
+                    var t = e.touches && e.touches[0];
+                    if (!t) return;
+                    var r = hero.getBoundingClientRect();
+                    hs.tx = (t.clientX - r.left) / r.width - 0.5;
+                    hs.ty = (t.clientY - r.top) / r.height - 0.5;
+                    hs.gtx = t.clientX - r.left;
+                    hs.gty = t.clientY - r.top;
+                    if (!hs.init) { hs.gx = hs.gtx; hs.gy = hs.gty; hs.init = true; }
+                    hero.classList.add("fx-hover");
+                    heroState.kick();
+                };
+                hero.addEventListener("touchstart", touchAim, { passive: true });
+                hero.addEventListener("touchmove", touchAim, { passive: true });
+                hero.addEventListener("touchend", function () {
+                    hs.tx = 0; hs.ty = 0;
+                    setTimeout(function () { hero.classList.remove("fx-hover"); }, 600);
+                    heroState.kick();
+                }, { passive: true });
             }
             heroState.kick();
         }
@@ -1203,6 +1227,32 @@
                 document.addEventListener("click", function () {
                     if (body.classList.contains("is-cursor-label")) { body.classList.remove("is-cursor-label"); ring.textContent = ""; }
                 });
+            }
+        }
+
+        /* ---- 7. Touch devices: press feedback, scroll spotlight, ripple ---- */
+        if (!fine) {
+            document.addEventListener("touchstart", function () {}, { passive: true }); /* enables :active on iOS */
+            if (!reduceMotion) {
+                document.addEventListener("click", function (e) {
+                    var t = e.target.closest ? e.target.closest(".c-btn, .foot-cta") : null;
+                    if (!t) return;
+                    var r = t.getBoundingClientRect();
+                    var dot = document.createElement("span");
+                    dot.className = "fx-ripple";
+                    dot.style.left = (e.clientX - r.left) + "px";
+                    dot.style.top = (e.clientY - r.top) + "px";
+                    t.appendChild(dot);
+                    setTimeout(function () { if (dot.parentNode) dot.parentNode.removeChild(dot); }, 800);
+                });
+                /* the element nearest the screen centre gets the "hover" look */
+                if ("IntersectionObserver" in window) {
+                    var centerSel = ".news-card, .karya-card, .foto-item, .work-box, .about-images img, .service-cell, .hadist-block, .fact-item, .data-rows .data-row, .profile-photo-col img, .section-head, .contact-lines .cline";
+                    var centerObs = new IntersectionObserver(function (entries) {
+                        entries.forEach(function (en) { en.target.classList.toggle("fx-center", en.isIntersecting); });
+                    }, { rootMargin: "-38% 0px -38% 0px", threshold: 0 });
+                    $all(centerSel).forEach(function (el) { centerObs.observe(el); });
+                }
             }
         }
     })();
