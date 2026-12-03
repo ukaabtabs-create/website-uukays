@@ -139,6 +139,32 @@
     progressBar.setAttribute("aria-hidden", "true");
     body.appendChild(progressBar);
 
+    /* ---------- Intro sound: once per visit, right after loading hits 100% ---------- */
+    var INTRO_SRC = "hihu.mp3";
+    var introDone = false;
+    try { introDone = sessionStorage.getItem("uukays-intro") === "1"; } catch (e) {}
+    function markIntro() { try { sessionStorage.setItem("uukays-intro", "1"); } catch (e) {} }
+    function playIntroSound(fromGesture) {
+        if (introDone) return;
+        introDone = true;
+        var audio = new Audio(INTRO_SRC);
+        audio.volume = 0.85;
+        var pr;
+        try { pr = audio.play(); } catch (e) { pr = null; }
+        if (pr && typeof pr.then === "function") {
+            pr.then(markIntro).catch(function () {
+                /* browser blocked autoplay: play on the visitor's first tap/click/key instead */
+                introDone = false;
+                if (fromGesture) return;
+                var armed = function () {
+                    ["pointerdown", "keydown", "touchend", "click"].forEach(function (ev) { document.removeEventListener(ev, armed, true); });
+                    playIntroSound(true);
+                };
+                ["pointerdown", "keydown", "touchend", "click"].forEach(function (ev) { document.addEventListener(ev, armed, true); });
+            });
+        } else { markIntro(); }
+    }
+
     /* ---------- Preloader: odometer counter + angled wipe ---------- */
     var preloader = document.querySelector(".preloader");
     if (preloader) {
@@ -161,6 +187,7 @@
             preloader.classList.add("is-complete");
             setTimeout(function () { preloader.classList.add("is-wiping"); }, 250);
             setTimeout(function () { preloader.classList.add("is-done"); }, 750);
+            setTimeout(playIntroSound, 800); /* loading finished and the site is revealed */
         };
         var preTick = function (now) {
             if (!preStart) preStart = now;
@@ -175,6 +202,10 @@
             window.requestAnimationFrame(preTick);
             setTimeout(finishPreloader, 1600);
         }
+    } else {
+        /* first page of the visit has no preloader: play once the page has loaded */
+        if (document.readyState === "complete") setTimeout(playIntroSound, 400);
+        else window.addEventListener("load", function () { setTimeout(playIntroSound, 400); });
     }
 
     /* ---------- Frame borders slide in ---------- */
