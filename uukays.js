@@ -1257,6 +1257,94 @@
         }
     })();
 
+    /* ==========================================================================
+       SCRAMBLE — random glyphs that resolve into the real text
+       Auto-applies to every "Ukasyah 'Abdurrohman" text + hero titles.
+       Add data-scramble to any element to opt in.
+       ========================================================================== */
+    (function scrambleFx() {
+        if (reduceMotion) return;
+        var GLYPHS = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#$%&*+/<>=?";
+        var NAME_RE = /ukasyah\s*['\u2019]?\s*abdurrohman/i;
+        var raf = window.requestAnimationFrame.bind(window);
+        var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+        function textNodes(el) {
+            var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), a = [], n;
+            while ((n = w.nextNode())) a.push(n);
+            return a;
+        }
+        function run(el, delay, dur) {
+            if (el._scrRunning) return;
+            var nodes = textNodes(el);
+            var orig = nodes.map(function (n) { return n.nodeValue; });
+            var count = 0;
+            orig.forEach(function (t) { for (var i = 0; i < t.length; i++) if (!/\s/.test(t[i])) count++; });
+            if (!count) return;
+            var slots = [], k = 0;
+            orig.forEach(function (t) {
+                var arr = [];
+                for (var i = 0; i < t.length; i++) {
+                    arr.push(/\s/.test(t[i]) ? -1 : (k++ / count) * dur * 0.65 + Math.random() * dur * 0.35);
+                }
+                slots.push(arr);
+            });
+            var minH = el.style.minHeight;
+            el.style.minHeight = el.offsetHeight + "px";
+            var locked = Array.prototype.slice.call(el.querySelectorAll(".fx-char")).map(function (c) {
+                var w = c.offsetWidth;
+                c.style.width = w + "px";
+                c.style.textAlign = "center";
+                return c;
+            });
+            el._scrRunning = true;
+            el.classList.add("is-scrambling");
+            var start = performance.now() + (delay || 0), lastDraw = 0;
+            (function frame(now) {
+                var t = now - start;
+                if (t < 0) { raf(frame); return; }
+                var done = t >= dur;
+                if (done || now - lastDraw > 45) {
+                    lastDraw = now;
+                    nodes.forEach(function (node, ni) {
+                        var o = orig[ni], out = "";
+                        for (var i = 0; i < o.length; i++) {
+                            var at = slots[ni][i];
+                            out += (at < 0 || t >= at || done) ? o[i] : GLYPHS.charAt(Math.floor(Math.random() * GLYPHS.length));
+                        }
+                        node.nodeValue = out;
+                    });
+                }
+                if (!done) { raf(frame); return; }
+                el._scrRunning = false;
+                el.classList.remove("is-scrambling");
+                el.style.minHeight = minH;
+                locked.forEach(function (c) { c.style.width = ""; c.style.textAlign = ""; });
+            })(performance.now());
+        }
+
+        /* targets: only elements that opt in with data-scramble (hero title is handled below) */
+        var targets = Array.prototype.slice.call(document.querySelectorAll("[data-scramble]"));
+        var heroTitle = document.querySelector(".home-page-title");
+        var seen = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+                if (en.isIntersecting) { seen.unobserve(en.target); run(en.target, 150, 1100); }
+            });
+        }, { threshold: 0.6 }) : null;
+        targets.forEach(function (el) {
+            if (seen) seen.observe(el); else run(el, 0, 1100);
+            if (fine) el.addEventListener("mouseenter", function () { run(el, 0, 800); });
+            else el.addEventListener("click", function () { run(el, 0, 800); });
+        });
+
+        /* hero title decodes on load, in sync with the letter entrance */
+        if (heroTitle) {
+            setTimeout(function () { run(heroTitle, 0, 1600); }, 250);
+            if (fine) heroTitle.addEventListener("mouseenter", function () { run(heroTitle, 0, 900); });
+            else heroTitle.addEventListener("click", function () { run(heroTitle, 0, 900); });
+        }
+    })();
+
     /* Initial paint */
     syncParallax();
     onScroll();
