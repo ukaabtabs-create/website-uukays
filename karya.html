@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hasil Karya — Ukasyah 'Abdurrohman</title>
     <meta name="description" content="Pilihan karya UKAABTABS®: graphic design dan UI design, lengkap dengan project case study dan proses kreatif.">
+    <meta name="robots" content="index,follow">
+    <meta property="og:site_name" content="UKAABTABS®">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Hasil Karya — Ukasyah 'Abdurrohman">
+    <meta property="og:description" content="Pilihan karya UKAABTABS®: graphic design dan UI design, lengkap dengan project case study dan proses kreatif.">
+    <meta property="og:image" content="https://raw.githubusercontent.com/ukaabtabs-create/website-uukays/main/poester.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Hasil Karya — Ukasyah 'Abdurrohman">
+    <meta name="twitter:description" content="Pilihan karya UKAABTABS®: graphic design dan UI design, lengkap dengan project case study dan proses kreatif.">
+    <meta name="twitter:image" content="https://raw.githubusercontent.com/ukaabtabs-create/website-uukays/main/poester.png">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Selected Works — UKAABTABS®">
     <meta property="og:description" content="Pilihan karya graphic design dan UI design beserta project case study.">
@@ -25,6 +35,7 @@
     <link rel="stylesheet" href="stage5.css">
 </head>
 <body>
+<a class="skip-link" href="#main-content">Lewati ke konten utama</a>
 
     <div class="frame-border top pos-off"></div>
     <div class="frame-border bottom pos-off"></div>
@@ -33,7 +44,7 @@
 
     <header class="navbar">
         <a href="index.html" class="nav-logo-static">Ukasyah<span>.</span></a>
-        <nav class="navbar-nav" aria-label="Navigasi utama">
+        <nav id="primary-navigation" class="navbar-nav" aria-label="Navigasi utama">
             <a class="nav-link" href="profil.html">Profil</a>
             <a class="nav-link" href="kegiatan.html">Kegiatan</a>
             <a class="nav-link active" href="karya.html">Karya</a>
@@ -43,7 +54,7 @@
             <a class="nav-link" href="mailto:ukaabtabs@gmail.com">Email</a>
         </nav>
     </header>
-    <button class="navbar-toggle" aria-label="Buka menu" aria-expanded="false">
+    <button class="navbar-toggle" aria-label="Buka menu" aria-expanded="false" aria-controls="primary-navigation">
         <span></span><span></span><span></span>
     </button>
 
@@ -74,7 +85,7 @@
         </div>
     </div>
 
-    <main>
+    <main id="main-content">
         <section class="section">
             <div class="dividerOT"></div>
             <div class="enllax-all" data-enllax-ratio="1.6">Karya</div>
@@ -169,5 +180,6 @@
 
     <script src="uukays.js" defer></script>
     <script src="stage5.js" defer></script>
+<script src="stage5-a11y.js" defer></script>
 </body>
 </html>
