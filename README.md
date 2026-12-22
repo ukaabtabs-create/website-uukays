@@ -30,6 +30,8 @@ A responsive, multi-page website with an editorial visual direction, monochrome 
 | [Porsche poster case study](case-study-porsche.html) | Automotive graphic design |
 | [Fragrance poster case study](case-study-fragrance.html) | Product-promotion graphic design |
 | [Dashboard case study](case-study-dashboard.html) | UI design exploration |
+| [Outdoor photo story](case-study-outdoor-photography.html) | Photography curation and presentation |
+| [Personal website case study](case-study-personal-website.html) | Front-end development |
 
 ## Technology
 
