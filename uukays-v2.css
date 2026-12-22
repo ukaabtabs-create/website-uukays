@@ -203,7 +203,7 @@ body.is-scrolled .navbar-nav { height: 64px; }
     content: ""; position: absolute; z-index: 0; border: 0; border-radius: 0; animation: none;
     top: 50%; right: max(-6vw, -120px); transform: translateY(-50%);
     width: min(46vw, 520px); height: min(46vw, 520px);
-    background: url("assets/optimized/logo-monogram.png") center / contain no-repeat;
+    background: url("assets/optimized/logo-monogram.webp") center / contain no-repeat;
     mix-blend-mode: multiply; opacity: .10; pointer-events: none;
 }
 [data-theme="dark"] .upper-page::after { filter: invert(1); mix-blend-mode: screen; opacity: .14; }
@@ -248,7 +248,7 @@ body.is-scrolled .navbar-nav { height: 64px; }
 .page-home .hero-actions .c-btn:first-child::after {
     content: ""; position: absolute; left: 6px; top: 50%; transform: translateY(-50%);
     width: 34px; height: 34px; border-radius: 50%; z-index: 0;
-    background: url("assets/optimized/uu1.jpeg") center 22% / cover no-repeat;
+    background: url("assets/optimized/uu1.webp") center 22% / cover no-repeat;
     outline: 1px solid var(--ink); outline-offset: 1px;
 }
 

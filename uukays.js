@@ -167,7 +167,13 @@
 
     /* ---------- Preloader: odometer counter + angled wipe ---------- */
     var preloader = document.querySelector(".preloader");
-    if (preloader) {
+    var hasSeenLoader = false;
+    try { hasSeenLoader = sessionStorage.getItem("uukays-loader-seen") === "1"; } catch (err) {}
+    if (preloader && hasSeenLoader) {
+        preloader.classList.add("is-complete", "is-wiping", "is-done");
+        preloader.setAttribute("aria-hidden", "true");
+    }
+    if (preloader && !hasSeenLoader) {
         var colH = preloader.querySelector(".pre-col-h");
         var colT = preloader.querySelector(".pre-col-t");
         var colO = preloader.querySelector(".pre-col-o");
@@ -183,6 +189,7 @@
         var finishPreloader = function () {
             if (preDone) return;
             preDone = true;
+            try { sessionStorage.setItem("uukays-loader-seen", "1"); } catch (err) {}
             setCount(100);
             preloader.classList.add("is-complete");
             setTimeout(function () { preloader.classList.add("is-wiping"); }, 250);
