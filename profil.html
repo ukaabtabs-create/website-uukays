@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Profil — Ukasyah 'Abdurrohman</title>
     <meta name="description" content="Informasi pribadi dan sedikit cerita tentang Ukasyah 'Abdurrohman.">
+    <meta name="robots" content="index,follow">
+    <meta property="og:site_name" content="UKAABTABS®">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Profil — Ukasyah 'Abdurrohman">
+    <meta property="og:description" content="Informasi pribadi dan sedikit cerita tentang Ukasyah 'Abdurrohman.">
+    <meta property="og:image" content="https://raw.githubusercontent.com/ukaabtabs-create/website-uukays/main/uu%20prof.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Profil — Ukasyah 'Abdurrohman">
+    <meta name="twitter:description" content="Informasi pribadi dan sedikit cerita tentang Ukasyah 'Abdurrohman.">
+    <meta name="twitter:image" content="https://raw.githubusercontent.com/ukaabtabs-create/website-uukays/main/uu%20prof.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=IBM+Plex+Mono:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -19,8 +29,10 @@
     </script>
     <link rel="stylesheet" href="uukays.css">
     <link rel="stylesheet" href="uukays-v2.css">
+    <link rel="stylesheet" href="stage5.css">
 </head>
 <body>
+<a class="skip-link" href="#main-content">Lewati ke konten utama</a>
 
     <div class="frame-border top pos-off"></div>
     <div class="frame-border bottom pos-off"></div>
@@ -29,7 +41,7 @@
 
     <header class="navbar">
         <a href="index.html" class="nav-logo-static">Ukasyah<span>.</span></a>
-        <nav class="navbar-nav" aria-label="Navigasi utama">
+        <nav id="primary-navigation" class="navbar-nav" aria-label="Navigasi utama">
             <a class="nav-link active" href="profil.html">Profil</a>
             <a class="nav-link" href="kegiatan.html">Kegiatan</a>
             <a class="nav-link" href="karya.html">Karya</a>
@@ -39,7 +51,7 @@
             <a class="nav-link" href="mailto:ukaabtabs@gmail.com">Email</a>
         </nav>
     </header>
-    <button class="navbar-toggle" aria-label="Buka menu" aria-expanded="false">
+    <button class="navbar-toggle" aria-label="Buka menu" aria-expanded="false" aria-controls="primary-navigation">
         <span></span><span></span><span></span>
     </button>
 
@@ -70,7 +82,7 @@
         </div>
     </div>
 
-    <main>
+    <main id="main-content">
         <section class="section">
             <div class="dividerOT"></div>
             <div class="enllax-all" data-enllax-ratio="1.6">Profil</div>
@@ -81,7 +93,7 @@
                 </div>
                 <div class="profile-wrap">
                     <div class="profile-photo-col fade-in-element">
-                        <img src="pt.png" alt="Foto profil Ukasyah 'Abdurrohman">
+                        <img src="pt.png" alt="Foto profil Ukasyah 'Abdurrohman" loading="lazy" decoding="async">
                         <div class="profile-status"><span class="dot"></span> Aktif</div>
                     </div>
                     <div class="profile-data fade-in-element">
@@ -139,5 +151,6 @@
     </button>
 
     <script src="uukays.js"></script>
+<script src="stage5-a11y.js" defer></script>
 </body>
 </html>
