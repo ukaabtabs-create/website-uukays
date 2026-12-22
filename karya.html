@@ -19,6 +19,7 @@
     </script>
     <link rel="stylesheet" href="uukays.css">
     <link rel="stylesheet" href="uukays-v2.css">
+    <link rel="stylesheet" href="stage5.css">
 </head>
 <body>
 
@@ -78,9 +79,11 @@
                 <div class="section-head fade-in-element">
                     <p class="section-subheading">Portfolio</p>
                     <h2 class="section-heading">Karya &amp; Project Saya</h2>
+                    <p class="section-text">Jelajahi karya berdasarkan kategori, lalu buka case study untuk melihat konteks dan prosesnya.</p>
+                    <div class="s5-toolbar" data-s5-filters role="group" aria-label="Filter kategori karya"><button class="s5-filter" type="button" data-filter="all" aria-pressed="true">Semua</button><button class="s5-filter" type="button" data-filter="ui" aria-pressed="false">UI Design</button><button class="s5-filter" type="button" data-filter="graphic" aria-pressed="false">Graphic Design</button><button class="s5-filter" type="button" data-filter="photo" aria-pressed="false">Photography</button><button class="s5-filter" type="button" data-filter="development" aria-pressed="false">Development</button></div>
                 </div>
                 <div class="karya-grid">
-                    <article class="karya-card fade-in-element">
+                    <article class="karya-card fade-in-element" data-category="graphic">
                         <a class="karya-cover" href="poester.png" data-lightbox="karya" data-caption="Poster Porsche — Graphic Design">
                             <img src="poester.png" alt="Desain Poster Porsche">
                         </a>
@@ -88,10 +91,10 @@
                             <p class="karya-type">Graphic Design</p>
                             <h2>Poster Porsche</h2>
                             <p>Desain poster bertema otomotif dengan konsep Porsche 911 dan tampilan visual yang elegan.</p>
-                            <a class="c-btn" href="poester.png" target="_blank" rel="noopener">Lihat Karya &rarr;</a>
+                            <a class="c-btn" href="case-study-porsche.html">Buka case study &rarr;</a>
                         </div>
                     </article>
-                    <article class="karya-card fade-in-element">
+                    <article class="karya-card fade-in-element" data-category="graphic">
                         <a class="karya-cover" href="uukays.png" data-lightbox="karya" data-caption="Poster Parfum — Design">
                             <img src="uukays.png" alt="Desain Poster Parfum">
                         </a>
@@ -99,10 +102,10 @@
                             <p class="karya-type">Design</p>
                             <h2>Poster Parfum</h2>
                             <p>Desain promosi parfum dengan konsep elegan, modern, dan menggunakan perpaduan warna gelap serta gold.</p>
-                            <a class="c-btn" href="uukays.png" target="_blank" rel="noopener">Lihat Karya &rarr;</a>
+                            <a class="c-btn" href="case-study-fragrance.html">Buka case study &rarr;</a>
                         </div>
                     </article>
-                    <article class="karya-card fade-in-element">
+                    <article class="karya-card fade-in-element" data-category="ui">
                         <a class="karya-cover" href="Frame 85 (1).png" data-lightbox="karya" data-caption="Dashboard Design — UI Design">
                             <img src="Frame 85 (1).png" alt="Dashboard UI Design">
                         </a>
@@ -110,7 +113,7 @@
                             <p class="karya-type">UI Design</p>
                             <h2>Dashboard Design</h2>
                             <p>Desain dashboard modern dengan tampilan data, grafik, statistik, dan navigasi yang terstruktur.</p>
-                            <a class="c-btn" href="Frame 85 (1).png" target="_blank" rel="noopener">Lihat Karya &rarr;</a>
+                            <a class="c-btn" href="case-study-dashboard.html">Buka case study &rarr;</a>
                         </div>
                     </article>
                 </div>
@@ -161,6 +164,7 @@
         <button class="lb-next" aria-label="Karya berikutnya">&#8594;</button>
     </div>
 
-    <script src="uukays.js"></script>
+    <script src="uukays.js" defer></script>
+    <script src="stage5.js" defer></script>
 </body>
 </html>
