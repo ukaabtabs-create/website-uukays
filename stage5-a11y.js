@@ -12,11 +12,6 @@
    toggle.setAttribute("aria-expanded","false");
    if(returnFocus)toggle.focus();
   }
-  toggle.addEventListener("click",function(){
-   var open=body.classList.contains("nav-open");
-   if(open)closeMenu(false);
-   else{body.classList.add("nav-open");toggle.setAttribute("aria-expanded","true");}
-  });
   nav.querySelectorAll("a").forEach(function(link){link.addEventListener("click",function(){closeMenu(false);});});
   document.addEventListener("keydown",function(e){
    if(e.key==="Escape"&&body.classList.contains("nav-open"))closeMenu(true);
