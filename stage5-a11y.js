@@ -30,6 +30,14 @@
  if(lightbox){
   var lastTrigger=null;
   document.querySelectorAll("[data-lightbox]").forEach(function(item){item.addEventListener("click",function(){lastTrigger=item;window.setTimeout(function(){var close=lightbox.querySelector(".lb-close");if(close)close.focus();},0);});});
+  if("MutationObserver" in window){
+   var lbObserver=new MutationObserver(function(){
+    var open=lightbox.classList.contains("is-open");
+    lightbox.setAttribute("aria-hidden",open?"false":"true");
+    if(!open&&lastTrigger&&lastTrigger.focus){lastTrigger.focus();lastTrigger=null;}
+   });
+   lbObserver.observe(lightbox,{attributes:true,attributeFilter:["class"]});
+  }
   var close=lightbox.querySelector(".lb-close");
   if(close)close.addEventListener("click",function(){if(lastTrigger&&lastTrigger.focus)lastTrigger.focus();});
   document.addEventListener("keydown",function(e){
