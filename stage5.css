@@ -13,3 +13,6 @@
 img{max-width:100%}
 @media(prefers-reduced-motion:reduce){html:focus-within{scroll-behavior:auto!important}*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media(max-width:760px){.s5-detail .container{padding-inline:clamp(18px,5vw,28px)}.s5-hero{max-height:none}.s5-title{overflow-wrap:anywhere}}
+
+.s5-empty{grid-column:1/-1;padding:28px;border:1px dashed var(--line);color:var(--muted);font-size:12px;text-align:center}
+.s5-empty[hidden]{display:none}
