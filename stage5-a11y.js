@@ -18,7 +18,9 @@
    if(e.key==="Tab"&&body.classList.contains("nav-open")){
     var items=Array.prototype.slice.call(nav.querySelectorAll("a[href]"));
     if(!items.length)return;
-    if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();toggle.focus();}
+    if(document.activeElement===toggle&&!e.shiftKey){e.preventDefault();items[0].focus();}
+    else if(document.activeElement===toggle&&e.shiftKey){e.preventDefault();items[items.length-1].focus();}
+    else if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();toggle.focus();}
     else if(!e.shiftKey&&document.activeElement===items[items.length-1]){e.preventDefault();toggle.focus();}
    }
   });
