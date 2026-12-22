@@ -11,10 +11,10 @@ A responsive, multi-page website with an editorial visual direction, monochrome 
 - Responsive navigation for desktop and mobile.
 - Light/dark theme preference.
 - Dedicated pages for profile, activities, selected work, photo gallery, and hadith notes.
-- Three project case studies with overview, design process, approach, and outcomes.
+- Five project case studies with overview, process, approach, and outcomes.
 - Category filters for UI Design, Graphic Design, Photography, and Development.
 - Keyboard skip link, visible focus states, Escape-to-close navigation, and lightbox focus handling.
-- Lazy-loaded gallery imagery and page-specific Open Graph / Twitter metadata.
+- Lazy-loaded gallery imagery, asynchronous image decoding, and page-specific Open Graph / Twitter metadata.
 - Reduced-motion support.
 
 ## Pages
@@ -40,7 +40,7 @@ A responsive, multi-page website with an editorial visual direction, monochrome 
 - Vanilla JavaScript
 - Google Fonts
 
-No framework or build step is required.
+No framework or build step is required. Gallery images are lazy-loaded; source image compression and a CDN pipeline remain optional future performance improvements.
 
 ## Run locally
 
