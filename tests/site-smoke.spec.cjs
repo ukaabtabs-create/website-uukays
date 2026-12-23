@@ -139,3 +139,51 @@ test("modal keeps keyboard focus inside and restores the trigger on close", asyn
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
 });
+
+test("interactive elements expose accessible names and form controls have labels", async ({ page }) => {
+  for (const path of pages) {
+    await page.goto(path);
+    const issues = await page.evaluate(() => {
+      const ignored = (el) => el.closest('[aria-hidden="true"], [hidden]') || el.getAttribute("type") === "hidden";
+      const nameOf = (el) => {
+        const labelledBy = el.getAttribute("aria-labelledby");
+        const labelledText = labelledBy ? labelledBy.split(/\s+/).map((id) => document.getElementById(id)?.innerText || "").join(" ") : "";
+        return (el.getAttribute("aria-label") || labelledText || el.innerText || el.value || el.getAttribute("title") ||
+          Array.from(el.querySelectorAll("img[alt]")).map((img) => img.alt).join(" ")).trim();
+      };
+      const unnamed = Array.from(document.querySelectorAll("a[href], button, input, select, textarea"))
+        .filter((el) => !ignored(el) && !nameOf(el))
+        .map((el) => el.outerHTML.slice(0, 180));
+      const unlabeledFields = Array.from(document.querySelectorAll("input:not([type=hidden]), select, textarea"))
+        .filter((el) => !ignored(el) && !el.labels?.length && !el.getAttribute("aria-label") && !el.getAttribute("aria-labelledby"))
+        .map((el) => el.outerHTML.slice(0, 180));
+      const imagesWithoutAlt = Array.from(document.querySelectorAll("img:not([alt])"))
+        .map((el) => el.outerHTML.slice(0, 180));
+      return { unnamed, unlabeledFields, imagesWithoutAlt };
+    });
+    expect(issues.unnamed, "Unnamed interactive elements on " + path).toEqual([]);
+    expect(issues.unlabeledFields, "Form fields without labels on " + path).toEqual([]);
+    expect(issues.imagesWithoutAlt, "Images missing alt attributes on " + path).toEqual([]);
+  }
+});
+
+test("skip link is the first keyboard stop on every page", async ({ page }) => {
+  for (const path of pages) {
+    await page.goto(path);
+    await page.keyboard.press("Tab");
+    await expect(page.locator(".skip-link")).toBeFocused();
+  }
+});
+
+test("mobile menu announces its expanded and collapsed state", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const toggle = page.locator(".navbar-toggle");
+  await expect(toggle).toHaveAttribute("aria-label", "Open menu");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(toggle).toHaveAttribute("aria-label", "Close menu");
+  await page.keyboard.press("Escape");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toHaveAttribute("aria-label", "Open menu");
+});
