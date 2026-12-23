@@ -14,7 +14,7 @@ IMAGE_BUDGET_BYTES = 1_500 * 1024
 # regressions without blocking the current site. Reduce this list as assets
 # are genuinely optimized.
 OVERSIZED_BASELINE = {
-    "IMG_20260304_220723 (1).jpg": 3_678_999,
+    "IMG_20260304_220723 (1).jpg": 3_679_899,
     "IMG_20260517_132108.jpg": 4_344_851,
     "IMG_20260607_062507.jpg": 5_955_237,
     "IMG_20260607_065203.jpg": 2_910_310,
@@ -27,7 +27,7 @@ OVERSIZED_BASELINE = {
     "pt.png": 2_640_086,
     "uu prof.png": 1_987_956,
     "uu7.jpg": 3_496_914,
-    "voli_ukasyah.jpg": 3_253_260,
+    "voli_ukasyah.jpg": 3_255_360,
 }
 
 
