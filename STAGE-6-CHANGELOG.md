@@ -2,8 +2,8 @@
 
 ## Implemented
 - Added a branded, responsive, keyboard-accessible `404.html` page.
-- Added a GitHub Actions workflow for deploying the repository root to GitHub Pages.
-- Added `tools/generate_sitemap.py` to generate a standards-based sitemap and matching `robots.txt` once the real public domain is known.
+- Added `.github/workflows/pages.yml` for deploying the repository root to GitHub Pages from `main` (or manual dispatch).
+- Added `scripts/generate_sitemap.py` to generate a standards-based sitemap and matching `robots.txt` once the real public domain is known.
 - Replaced six placeholder share-link anchors with semantic buttons while preserving the existing copy-link behavior.
 - Added a deployment guide with pre-publication privacy review, GitHub Pages setup, and production QA steps.
 
