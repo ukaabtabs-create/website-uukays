@@ -23,7 +23,8 @@ jobs:
           node-version: "22"
       - name: Validate local website assets
         run: python scripts/validate_site.py
-      - name: Test sitemap generator\n        run: python -m unittest discover -s tests -p "test_*.py"\n      - name: Check JavaScript syntax\n        shell: bash
+      - name: Test sitemap generator
+        run: python -m unittest discover -s tests -p "test_*.py"
         run: |
           while IFS= read -r -d '' file; do
             echo "Checking $file"
