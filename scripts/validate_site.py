@@ -19,11 +19,14 @@ class PageParser(HTMLParser):
         self.lang = ""
         self.title = ""
         self.description = ""
+        self.inside_title = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = dict(attrs)
         if tag == "html":
             self.lang = (values.get("lang") or "").strip()
+        if tag == "title":
+            self.inside_title = True
         element_id = (values.get("id") or "").strip()
         if element_id:
             self.ids.append(element_id)
@@ -36,26 +39,17 @@ class PageParser(HTMLParser):
         if tag == "meta" and (values.get("name") or "").lower() == "description":
             self.description = (values.get("content") or "").strip()
 
-    def handle_data(self, data: str) -> None:
-        if self._in_title:
-            self.title += data.strip()
-
-    @property
-    def _in_title(self) -> bool:
-        return getattr(self, "inside_title", False)
-
-    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        self.handle_starttag(tag, attrs)
-
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:  # noqa: F811
-        values = dict(attrs)
-        if tag == "title":
-            self.inside_title = True
-        super().handle_starttag(tag, attrs)
-
     def handle_endtag(self, tag: str) -> None:
         if tag == "title":
             self.inside_title = False
+
+    def handle_data(self, data: str) -> None:
+        if self.inside_title:
+            self.title += data.strip()
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self.handle_starttag(tag, attrs)
+        self.handle_endtag(tag)
 
 
 html_files = sorted(path for path in ROOT.rglob("*.html") if ".git" not in path.parts)
@@ -75,15 +69,14 @@ for page in html_files:
     parsed_pages[page] = parser
     relative = page.relative_to(ROOT)
     if parser.lang.lower() != "en":
-        errors.append(f"{relative}: expected <html lang=\"en\">.")
+        errors.append(f'{relative}: expected <html lang="en">.')
     if not parser.title.strip():
         errors.append(f"{relative}: missing or empty <title>.")
     if not parser.description:
         errors.append(f"{relative}: missing or empty meta description.")
     if parser.missing_alt:
         errors.append(f"{relative}: {parser.missing_alt} image(s) missing alt attributes.")
-    duplicates = [item for item, count in Counter(parser.ids).items() if count > 1]
-    for duplicate in duplicates:
+    for duplicate in (item for item, count in Counter(parser.ids).items() if count > 1):
         errors.append(f"{relative}: duplicate id attribute: {duplicate}")
 
 for page, parser in parsed_pages.items():
@@ -93,12 +86,7 @@ for page, parser in parsed_pages.items():
         if parsed.scheme or parsed.netloc or ref.startswith("data:"):
             continue
         target_path = unquote(parsed.path)
-        if target_path.startswith("/"):
-            target = ROOT / target_path.lstrip("/")
-        elif target_path:
-            target = page.parent / target_path
-        else:
-            target = page
+        target = (ROOT / target_path.lstrip("/")) if target_path.startswith("/") else ((page.parent / target_path) if target_path else page)
         if target.is_dir():
             target = target / "index.html"
         if not target.exists():
