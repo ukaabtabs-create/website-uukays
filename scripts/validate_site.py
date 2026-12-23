@@ -21,6 +21,8 @@ class PageParser(HTMLParser):
         self.description = ""
         self.og_image = ""
         self.canonical_count = 0
+        self.main_count = 0
+        self.skip_targets: list[str] = []
         self.inside_title = False
         self.preconnect_hosts: set[str] = set()
         self.preconnect_counts: Counter[str] = Counter()
@@ -28,6 +30,10 @@ class PageParser(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = dict(attrs)
+        if tag == "main":
+            self.main_count += 1
+        if tag == "a" and "skip-link" in (values.get("class") or "").split():
+            self.skip_targets.append((values.get("href") or "").strip())
         if tag == "html":
             self.lang = (values.get("lang") or "").strip()
         if tag == "title":
@@ -85,6 +91,12 @@ for page in html_files:
         continue
     parsed_pages[page] = parser
     relative = page.relative_to(ROOT)
+    if parser.main_count != 1:
+        errors.append(f"{relative}: expected exactly one main landmark.")
+    if not parser.skip_targets:
+        errors.append(f"{relative}: missing skip-to-content link.")
+    elif not any(target.startswith("#") and target[1:] in parser.ids for target in parser.skip_targets):
+        errors.append(f"{relative}: skip-to-content link must target an existing page landmark.")
     if parser.lang.lower() != "en":
         errors.append(f'{relative}: expected <html lang="en">.')
     if not parser.title.strip():

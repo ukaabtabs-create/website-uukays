@@ -521,6 +521,7 @@
 
     /* ---------- Fullscreen modals ---------- */
     var openModal = null;
+    var modalReturnFocus = null;
     function lockScroll() { body.classList.add("modal-open"); }
     function unlockScroll() { body.classList.remove("modal-open"); }
     document.querySelectorAll("[data-modal-target]").forEach(function (trigger) {
@@ -532,6 +533,7 @@
             modal.setAttribute("aria-hidden", "false");
             lockScroll();
             openModal = modal;
+            modalReturnFocus = trigger;
             var closeBtn = modal.querySelector(".close-modal");
             if (closeBtn) closeBtn.focus();
         });
@@ -542,6 +544,8 @@
         modal.setAttribute("aria-hidden", "true");
         unlockScroll();
         openModal = null;
+        if (modalReturnFocus && typeof modalReturnFocus.focus === "function") modalReturnFocus.focus();
+        modalReturnFocus = null;
     }
     document.querySelectorAll(".modal .close-modal").forEach(function (btn) {
         btn.addEventListener("click", function () { closeModal(btn.closest(".modal")); });
@@ -617,6 +621,14 @@
             else if (body.classList.contains("nav-open")) {
                 body.classList.remove("nav-open");
                 if (toggle) { toggle.setAttribute("aria-expanded", "false"); toggle.focus(); }
+            }
+        }
+        if (openModal && e.key === "Tab") {
+            var modalFocusables = Array.prototype.slice.call(openModal.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+            if (modalFocusables.length) {
+                var modalFirst = modalFocusables[0], modalLast = modalFocusables[modalFocusables.length - 1];
+                if (e.shiftKey && document.activeElement === modalFirst) { e.preventDefault(); modalLast.focus(); }
+                else if (!e.shiftKey && document.activeElement === modalLast) { e.preventDefault(); modalFirst.focus(); }
             }
         }
         if (lightbox && lightbox.classList.contains("is-open")) {

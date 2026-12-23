@@ -12,6 +12,8 @@ test.describe("UKAABTABS static page smoke tests", () => {
     test(`loads ${path} with English metadata`, async ({ page }) => {
       const response = await page.goto(path);
       expect(response && response.status()).toBe(200);
+      await expect(page.locator("a.skip-link")).toHaveAttribute("href", "#main-content");
+      await expect(page.locator("#main-content")).toHaveCount(1);
       await expect(page.locator("html")).toHaveAttribute("lang", "en");
       await expect(page).toHaveTitle(/.+/);
       await expect(page.locator("meta[name='description']")).toHaveAttribute("content", /.+/);
@@ -78,5 +80,21 @@ test.describe("UKAABTABS static page smoke tests", () => {
     await expect(page.locator(".modal.is-open")).toHaveCount(1);
     await page.keyboard.press("Escape");
     await expect(page.locator(".modal.is-open")).toHaveCount(0);
+    await expect(page.locator("[data-modal-target]").first()).toBeFocused();
   });
+});
+
+test("modal keeps keyboard focus inside and restores the trigger on close", async ({ page }) => {
+  await page.goto("/");
+  const trigger = page.locator("[data-modal-target]").first();
+  await trigger.click();
+  const modal = page.locator(".modal.is-open");
+  const close = modal.locator(".close-modal");
+  await expect(close).toBeFocused();
+  const focusables = modal.locator('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
+  await focusables.last().focus();
+  await page.keyboard.press("Tab");
+  await expect(close).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
 });
