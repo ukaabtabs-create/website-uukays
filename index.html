@@ -51,7 +51,7 @@
     <!-- Navigation -->
     <header class="navbar">
         <a href="index.html" class="nav-logo-static" aria-label="Ukasyah 'Abdurrohman home"><img src="ukaabtabs-mark.png" alt="" class="brand-mark brand-mark-small"><span class="brand-word">Ukasyah 'Abdurrohman</span></a>
-        <nav class="navbar-nav" aria-label="Main navigation">
+        <nav class="navbar-nav" id="primary-navigation" aria-label="Main navigation">
             <a class="nav-link" href="profil.html">About</a>
             <a class="nav-link" href="kegiatan.html">Activities</a>
             <a class="nav-link" href="karya.html">Work</a>
@@ -60,7 +60,7 @@
             <a class="nav-link" href="mailto:ukaabtabs@gmail.com">Contact</a>
         </nav>
     </header>
-    <button class="navbar-toggle" aria-label="Open menu" aria-expanded="false">
+    <button class="navbar-toggle" type="button" aria-label="Open menu" aria-controls="primary-navigation" aria-expanded="false">
         <span></span><span></span><span></span>
     </button>
 
@@ -499,12 +499,12 @@
     </div>
 
     <!-- Lightbox -->
-    <div class="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Galeri foto">
+    <div class="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Photo gallery">
         <span class="lb-count"></span>
-        <button class="lb-close" aria-label="Tutup galeri"></button>
-        <button class="lb-prev" aria-label="Gallery sebelumnya">&#8592;</button>
+        <button class="lb-close" aria-label="Close gallery"></button>
+        <button class="lb-prev" aria-label="Previous item">&#8592;</button>
         <figure><img src="" alt=""><figcaption></figcaption></figure>
-        <button class="lb-next" aria-label="Gallery berikutnya">&#8594;</button>
+        <button class="lb-next" aria-label="Next item">&#8594;</button>
     </div>
 
     <script src="uukays.js"></script>
