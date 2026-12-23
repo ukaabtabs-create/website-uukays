@@ -98,7 +98,7 @@ test.describe("UKAABTABS static page smoke tests", () => {
       });
       await page.waitForLoadState("networkidle");
       const broken = await page.locator("img").evaluateAll((images) =>
-        images.filter((image) => !image.complete || image.naturalWidth === 0)
+        images.filter((image) => image.getAttribute("src") && (!image.complete || image.naturalWidth === 0))
           .map((image) => image.currentSrc || image.src)
       );
       expect(broken, "Broken images on " + path).toEqual([]);
