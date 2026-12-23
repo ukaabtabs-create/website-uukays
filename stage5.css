@@ -16,3 +16,40 @@ img{max-width:100%}
 
 .s5-empty{grid-column:1/-1;padding:28px;border:1px dashed var(--line);color:var(--muted);font-size:12px;text-align:center}
 .s5-empty[hidden]{display:none}
+
+
+/* Stage 11 — tablet and compact desktop layout refinement */
+@media (min-width: 681px) and (max-width: 900px) {
+  .s5-meta,
+  .s5-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .s5-meta > :last-child,
+  .s5-steps > :last-child {
+    grid-column: 1 / -1;
+  }
+  .s5-detail .container {
+    padding-inline: clamp(24px, 5vw, 48px);
+  }
+  .s5-copy {
+    max-width: min(100%, 720px);
+  }
+}
+@media (max-width: 680px) {
+  .s5-meta,
+  .s5-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .s5-meta > :last-child,
+  .s5-steps > :last-child {
+    grid-column: auto;
+  }
+  .s5-step {
+    min-width: 0;
+  }
+  .s5-hero {
+    object-fit: contain;
+    height: auto;
+  }
+}
