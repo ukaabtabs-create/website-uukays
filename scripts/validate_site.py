@@ -6,6 +6,7 @@ from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+from css_asset_audit import find_broken_css_assets
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -78,6 +79,8 @@ class PageParser(HTMLParser):
 html_files = sorted(path for path in ROOT.rglob("*.html") if ".git" not in path.parts)
 errors: list[str] = []
 parsed_pages: dict[Path, PageParser] = {}
+
+errors.extend(find_broken_css_assets(ROOT))
 
 if not html_files:
     errors.append("No HTML pages found.")
