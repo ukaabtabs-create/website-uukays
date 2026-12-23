@@ -1,0 +1,82 @@
+const { test, expect } = require("@playwright/test");
+
+const pages = [
+  "/", "/profil.html", "/kegiatan.html", "/karya.html", "/foto.html",
+  "/hadist.html", "/case-study-dashboard.html", "/case-study-fragrance.html",
+  "/case-study-outdoor-photography.html", "/case-study-personal-website.html",
+  "/case-study-porsche.html", "/404.html"
+];
+
+test.describe("UKAABTABS static page smoke tests", () => {
+  for (const path of pages) {
+    test(`loads ${path} with English metadata`, async ({ page }) => {
+      const response = await page.goto(path);
+      expect(response && response.status()).toBe(200);
+      await expect(page.locator("html")).toHaveAttribute("lang", "en");
+      await expect(page).toHaveTitle(/.+/);
+      await expect(page.locator("meta[name='description']")).toHaveAttribute("content", /.+/);
+    });
+  }
+
+  for (const width of [390, 768]) {
+    test(`main pages do not overflow horizontally at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      for (const path of pages.filter((item) => item !== "/404.html")) {
+        await page.goto(path);
+        const dimensions = await page.evaluate(() => ({
+          viewport: document.documentElement.clientWidth,
+          document: document.documentElement.scrollWidth
+        }));
+        expect(
+          dimensions.document,
+          `Unexpected horizontal overflow on ${path}: ${JSON.stringify(dimensions)}`
+        ).toBeLessThanOrEqual(dimensions.viewport + 2);
+      }
+    });
+  }
+
+  test("mobile navigation opens and closes with Escape", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    const toggle = page.locator(".navbar-toggle");
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Escape");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  });
+
+  test("theme toggle switches between light and dark", async ({ page }) => {
+    await page.goto("/");
+    const toggle = page.locator(".theme-toggle");
+    await expect(toggle).toBeVisible();
+    const before = await page.locator("html").getAttribute("data-theme");
+    await toggle.click();
+    await expect(page.locator("html")).not.toHaveAttribute("data-theme", before || "");
+  });
+
+  test("project filter announces an empty category and restores all work", async ({ page }) => {
+    await page.goto("/karya.html");
+    await page.locator(".karya-filter[data-filter='development']").click();
+    await expect(page.locator(".s5-empty")).toBeVisible();
+    await expect(page.locator(".s5-empty")).toContainText("No projects");
+    await page.locator(".karya-filter[data-filter='all']").click();
+    await expect(page.locator(".karya-card:visible")).toHaveCount(3);
+    await expect(page.locator(".s5-empty")).toBeHidden();
+  });
+
+  test("photo lightbox opens and closes with Escape", async ({ page }) => {
+    await page.goto("/foto.html");
+    await page.locator("[data-lightbox]").first().click();
+    await expect(page.locator(".lightbox")).toHaveAttribute("aria-hidden", "false");
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".lightbox")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  test("homepage activity modal opens and closes with Escape", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("[data-modal-target]").first().click();
+    await expect(page.locator(".modal.is-open")).toHaveCount(1);
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".modal.is-open")).toHaveCount(0);
+  });
+});
