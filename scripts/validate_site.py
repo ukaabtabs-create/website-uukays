@@ -20,6 +20,8 @@ class PageParser(HTMLParser):
         self.title = ""
         self.description = ""
         self.inside_title = False
+        self.preconnect_hosts: set[str] = set()
+        self.lazy_images_without_async_decode = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = dict(attrs)
@@ -32,6 +34,13 @@ class PageParser(HTMLParser):
             self.ids.append(element_id)
         if tag == "img" and "alt" not in values:
             self.missing_alt += 1
+        if tag == "img" and (values.get("loading") or "").lower() == "lazy":
+            if (values.get("decoding") or "").lower() != "async":
+                self.lazy_images_without_async_decode += 1
+        if tag == "link" and "preconnect" in (values.get("rel") or "").lower().split():
+            host = urlsplit((values.get("href") or "").strip()).netloc.lower()
+            if host:
+                self.preconnect_hosts.add(host)
         for key in ("src", "href"):
             value = (values.get(key) or "").strip()
             if value:
@@ -76,6 +85,13 @@ for page in html_files:
         errors.append(f"{relative}: missing or empty meta description.")
     if parser.missing_alt:
         errors.append(f"{relative}: {parser.missing_alt} image(s) missing alt attributes.")
+    if parser.lazy_images_without_async_decode:
+        errors.append(f"{relative}: {parser.lazy_images_without_async_decode} lazy image(s) missing decoding=\"async\".")
+    uses_google_fonts = any("fonts.googleapis.com" in ref for tag, ref in parser.refs if tag == "link")
+    if uses_google_fonts:
+        for host in ("fonts.googleapis.com", "fonts.gstatic.com"):
+            if host not in parser.preconnect_hosts:
+                errors.append(f"{relative}: missing preconnect hint for {host}.")
     for duplicate in (item for item, count in Counter(parser.ids).items() if count > 1):
         errors.append(f"{relative}: duplicate id attribute: {duplicate}")
 
