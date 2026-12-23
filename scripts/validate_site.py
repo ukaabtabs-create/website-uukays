@@ -21,6 +21,7 @@ class PageParser(HTMLParser):
         self.description = ""
         self.inside_title = False
         self.preconnect_hosts: set[str] = set()
+        self.preconnect_counts: Counter[str] = Counter()
         self.lazy_images_without_async_decode = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
@@ -41,6 +42,7 @@ class PageParser(HTMLParser):
             host = urlsplit((values.get("href") or "").strip()).netloc.lower()
             if host:
                 self.preconnect_hosts.add(host)
+                self.preconnect_counts[host] += 1
         for key in ("src", "href"):
             value = (values.get(key) or "").strip()
             if value:
@@ -92,6 +94,8 @@ for page in html_files:
         for host in ("fonts.googleapis.com", "fonts.gstatic.com"):
             if host not in parser.preconnect_hosts:
                 errors.append(f"{relative}: missing preconnect hint for {host}.")
+            elif parser.preconnect_counts[host] > 1:
+                errors.append(f"{relative}: duplicate preconnect hints for {host}.")
     for duplicate in (item for item, count in Counter(parser.ids).items() if count > 1):
         errors.append(f"{relative}: duplicate id attribute: {duplicate}")
 
