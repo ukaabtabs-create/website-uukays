@@ -38,7 +38,7 @@
 
     <header class="navbar">
         <a href="index.html" class="nav-logo-static" aria-label="Ukasyah 'Abdurrohman home"><img src="ukaabtabs-mark.png" alt="" class="brand-mark brand-mark-small"><span class="brand-word">Ukasyah 'Abdurrohman</span></a>
-        <nav class="navbar-nav" aria-label="Main navigation">
+        <nav class="navbar-nav" id="primary-navigation" aria-label="Main navigation">
             <a class="nav-link" href="profil.html">About</a>
             <a class="nav-link" href="kegiatan.html">Activities</a>
             <a class="nav-link active" href="karya.html">Work</a>
@@ -47,7 +47,7 @@
             <a class="nav-link" href="mailto:ukaabtabs@gmail.com">Contact</a>
         </nav>
     </header>
-    <button class="navbar-toggle" aria-label="Open menu" aria-expanded="false">
+    <button class="navbar-toggle" type="button" aria-label="Open menu" aria-controls="primary-navigation" aria-expanded="false">
         <span></span><span></span><span></span>
     </button>
 
@@ -167,12 +167,12 @@
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
     </button>
 
-    <div class="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Galeri karya">
+    <div class="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Creative work gallery">
         <span class="lb-count"></span>
-        <button class="lb-close" aria-label="Tutup galeri"></button>
-        <button class="lb-prev" aria-label="Karya sebelumnya">&#8592;</button>
+        <button class="lb-close" aria-label="Close gallery"></button>
+        <button class="lb-prev" aria-label="Previous project">&#8592;</button>
         <figure><img src="" alt=""><figcaption></figcaption></figure>
-        <button class="lb-next" aria-label="Karya berikutnya">&#8594;</button>
+        <button class="lb-next" aria-label="Next project">&#8594;</button>
     </div>
 
     <script src="uukays.js"></script>
