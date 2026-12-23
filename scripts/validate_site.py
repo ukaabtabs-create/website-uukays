@@ -121,7 +121,26 @@ if errors:
     print("\n".join("ERROR: " + item for item in errors))
     raise SystemExit(1)
 
+IMAGE_WARNING_BYTES = 1_500 * 1024
+large_images = sorted(
+    (
+        (asset.stat().st_size, asset.relative_to(ROOT))
+        for asset in ROOT.rglob("*")
+        if asset.is_file()
+        and asset.suffix.lower() in {".avif", ".gif", ".jpeg", ".jpg", ".png", ".webp"}
+        and ".git" not in asset.parts
+        and asset.stat().st_size > IMAGE_WARNING_BYTES
+    ),
+    reverse=True,
+)
+
 print(
     f"OK: checked {len(parsed_pages)} HTML pages; local links, fragments, "
     "image alt attributes, language, titles, descriptions, and duplicate IDs passed."
 )
+if large_images:
+    print(f"WARNING: {len(large_images)} image asset(s) exceed 1.5 MiB:")
+    for size, asset in large_images:
+        print(f"  {asset}: {size / (1024 * 1024):.2f} MiB")
+else:
+    print("OK: no image assets exceed 1.5 MiB.")
