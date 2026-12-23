@@ -535,7 +535,9 @@
             openModal = modal;
             modalReturnFocus = trigger;
             var closeBtn = modal.querySelector(".close-modal");
-            if (closeBtn) closeBtn.focus();
+            if (closeBtn) window.requestAnimationFrame(function () {
+                if (openModal === modal) closeBtn.focus();
+            });
         });
     });
     function closeModal(modal) {
