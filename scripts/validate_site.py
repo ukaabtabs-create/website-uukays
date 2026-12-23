@@ -19,6 +19,8 @@ class PageParser(HTMLParser):
         self.lang = ""
         self.title = ""
         self.description = ""
+        self.og_image = ""
+        self.canonical_count = 0
         self.inside_title = False
         self.preconnect_hosts: set[str] = set()
         self.preconnect_counts: Counter[str] = Counter()
@@ -49,6 +51,10 @@ class PageParser(HTMLParser):
                 self.refs.append((tag, value))
         if tag == "meta" and (values.get("name") or "").lower() == "description":
             self.description = (values.get("content") or "").strip()
+        if tag == "meta" and (values.get("property") or "").lower() == "og:image":
+            self.og_image = (values.get("content") or "").strip()
+        if tag == "link" and "canonical" in (values.get("rel") or "").lower().split():
+            self.canonical_count += 1
 
     def handle_endtag(self, tag: str) -> None:
         if tag == "title":
@@ -144,3 +150,21 @@ if large_images:
         print(f"  {asset}: {size / (1024 * 1024):.2f} MiB")
 else:
     print("OK: no image assets exceed 1.5 MiB.")
+seo_warnings: list[str] = []
+for page, parser in parsed_pages.items():
+    if page.name == "404.html":
+        continue
+    relative = page.relative_to(ROOT)
+    if not parser.og_image:
+        seo_warnings.append(f"{relative}: missing Open Graph image (og:image).")
+    if parser.canonical_count == 0:
+        seo_warnings.append(f"{relative}: canonical URL not configured; confirm the production URL first.")
+    elif parser.canonical_count > 1:
+        seo_warnings.append(f"{relative}: duplicate canonical URL tags.")
+
+if seo_warnings:
+    print(f"SEO preflight: {len(seo_warnings)} item(s) need review:")
+    for warning in seo_warnings:
+        print(f"  WARNING: {warning}")
+else:
+    print("OK: social preview images and canonical URL tags are configured.")
