@@ -18,10 +18,10 @@ For a project-site URL, check that relative asset paths work under the repositor
 Run from the extracted project root:
 
 ```bash
-python tools/generate_sitemap.py https://your-real-domain.example
+python scripts/generate_sitemap.py https://your-real-domain.example
 ```
 
-This creates `sitemap.xml` and updates `robots.txt` with the matching absolute sitemap URL. Do not publish the example URL; replace it with the actual canonical origin.
+This creates `sitemap.xml` and updates `robots.txt` with the matching absolute sitemap URL. Do not publish the example URL; replace it with the actual canonical origin. The script validates the URL, checks the expected HTML pages, writes `sitemap.xml`, and adds the sitemap URL to `robots.txt`.
 
 ## Production verification
 - Open every page, case study, and the interactive magazine on desktop and mobile.
