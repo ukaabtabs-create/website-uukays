@@ -353,22 +353,24 @@
 
     /* ---------- Mobile navigation ---------- */
     var toggle = document.querySelector(".navbar-toggle");
+    function setNavOpen(open) {
+        body.classList.toggle("nav-open", open);
+        if (toggle) {
+            toggle.setAttribute("aria-expanded", open ? "true" : "false");
+            toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+        }
+    }
     if (toggle) {
         toggle.addEventListener("click", function () {
-            var open = body.classList.toggle("nav-open");
-            toggle.setAttribute("aria-expanded", open ? "true" : "false");
+            setNavOpen(!body.classList.contains("nav-open"));
         });
         document.querySelectorAll(".navbar-nav a").forEach(function (link) {
-            link.addEventListener("click", function () {
-                body.classList.remove("nav-open");
-                toggle.setAttribute("aria-expanded", "false");
-            });
+            link.addEventListener("click", function () { setNavOpen(false); });
         });
         document.addEventListener("click", function (e) {
             if (body.classList.contains("nav-open") &&
                 !e.target.closest(".navbar-nav") && !e.target.closest(".navbar-toggle")) {
-                body.classList.remove("nav-open");
-                toggle.setAttribute("aria-expanded", "false");
+                setNavOpen(false);
             }
         });
     }
@@ -621,8 +623,8 @@
             if (lightbox && lightbox.classList.contains("is-open")) closeLightbox();
             else if (openModal) closeModal(openModal);
             else if (body.classList.contains("nav-open")) {
-                body.classList.remove("nav-open");
-                if (toggle) { toggle.setAttribute("aria-expanded", "false"); toggle.focus(); }
+                setNavOpen(false);
+                if (toggle) toggle.focus();
             }
         }
         if (openModal && e.key === "Tab") {
