@@ -82,6 +82,47 @@ test.describe("UKAABTABS static page smoke tests", () => {
     await expect(page.locator(".modal.is-open")).toHaveCount(0);
     await expect(page.locator("[data-modal-target]").first()).toBeFocused();
   });
+  test("local images load without broken image responses", async ({ page }) => {
+    const failures = [];
+    page.on("requestfailed", (request) => {
+      if (new URL(request.url()).origin === "http://127.0.0.1:4173") {
+        failures.push(request.url() + " — " + (request.failure()?.errorText || "request failed"));
+      }
+    });
+    page.on("pageerror", (error) => failures.push("JavaScript: " + error.message));
+
+    for (const path of pages.filter((item) => item !== "/404.html")) {
+      await page.goto(path);
+      await page.locator("img").evaluateAll((images) => {
+        images.forEach((image) => { image.loading = "eager"; });
+      });
+      await page.waitForLoadState("networkidle");
+      const broken = await page.locator("img").evaluateAll((images) =>
+        images.filter((image) => !image.complete || image.naturalWidth === 0)
+          .map((image) => image.currentSrc || image.src)
+      );
+      expect(broken, "Broken images on " + path).toEqual([]);
+    }
+    expect(failures, "Local request or uncaught JavaScript failures").toEqual([]);
+  });
+
+  test("desktop, tablet, and narrow mobile layouts stay within viewport", async ({ page }) => {
+    for (const width of [1440, 1024, 768, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const path of pages.filter((item) => item !== "/404.html")) {
+        await page.goto(path);
+        const dimensions = await page.evaluate(() => ({
+          viewport: document.documentElement.clientWidth,
+          document: document.documentElement.scrollWidth
+        }));
+        expect(
+          dimensions.document,
+          "Horizontal overflow at " + width + "px on " + path + ": " + JSON.stringify(dimensions)
+        ).toBeLessThanOrEqual(dimensions.viewport + 2);
+      }
+    }
+  });
+
 });
 
 test("modal keeps keyboard focus inside and restores the trigger on close", async ({ page }) => {
