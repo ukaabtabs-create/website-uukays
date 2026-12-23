@@ -98,7 +98,7 @@ for page, parser in parsed_pages.items():
                 errors.append(f"{relative}: missing fragment target in {target.relative_to(ROOT)}: #{fragment}")
 
 if errors:
-    print("\\n".join("ERROR: " + item for item in errors))
+    print("\n".join("ERROR: " + item for item in errors))
     raise SystemExit(1)
 
 print(
