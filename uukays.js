@@ -475,7 +475,7 @@
             slides.forEach(function (_, i) {
                 var dot = document.createElement("button");
                 dot.type = "button";
-                dot.setAttribute("aria-label", "Hadist " + (i + 1));
+                dot.setAttribute("aria-label", "Hadith " + (i + 1));
                 dot.addEventListener("click", function () { showSlide(i); startAuto(); });
                 dotsWrap.appendChild(dot);
             });
@@ -648,13 +648,13 @@
             var message = form.querySelector('[name="message"]').value.trim();
             var status = form.querySelector(".form-status");
             if (!name || !message) {
-                if (status) status.textContent = "Mohon isi nama dan pesan terlebih dahulu.";
+                if (status) status.textContent = "Please enter your name and message first.";
                 return;
             }
-            var subject = encodeURIComponent("Pesan dari " + name + " — Website Ukasyah");
+            var subject = encodeURIComponent("Message from " + name + " — Ukasyah's Website");
             var bodyText = encodeURIComponent(message + "\n\n— " + name + (email ? " (" + email + ")" : ""));
             window.location.href = "mailto:ukaabtabs@gmail.com?subject=" + subject + "&body=" + bodyText;
-            if (status) status.textContent = "Membuka aplikasi email… Terima kasih, " + name + "!";
+            if (status) status.textContent = "Opening your email app… Thank you, " + name + "!";
         });
     }
 
