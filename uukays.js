@@ -34,8 +34,8 @@
         if (btn) {
             var isDark = theme === "dark";
             btn.setAttribute("aria-pressed", isDark ? "true" : "false");
-            btn.setAttribute("aria-label", isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap");
-            btn.setAttribute("title", isDark ? "Mode terang" : "Mode gelap");
+            btn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+            btn.setAttribute("title", isDark ? "Light mode" : "Dark mode");
         }
     }
 
@@ -69,7 +69,7 @@
             timeZone: "Asia/Jakarta",
             hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
         });
-        clockDateFmt = new Intl.DateTimeFormat("id-ID", {
+        clockDateFmt = new Intl.DateTimeFormat("en-GB", {
             timeZone: "Asia/Jakarta",
             weekday: "long", day: "numeric", month: "long", year: "numeric"
         });
@@ -117,7 +117,7 @@
         var heroClock = document.createElement("div");
         heroClock.className = "hero-clock";
         heroClock.setAttribute("role", "timer");
-        heroClock.setAttribute("aria-label", "Jam lokal Purbalingga");
+        heroClock.setAttribute("aria-label", "Local time in Purbalingga, Indonesia");
         heroClock.innerHTML =
             '<p class="hc-top"><span class="hc-dot" aria-hidden="true"></span>Purbalingga, Indonesia<span class="hc-slash">/</span><span class="hc-date"></span></p>' +
             '<p class="hc-time" aria-hidden="true"><span class="hc-h">00</span><span class="hc-colon">:</span><span class="hc-m">00</span><span class="hc-colon">:</span><span class="hc-s">00</span><span class="hc-zone">WIB</span></p>';
@@ -551,6 +551,7 @@
     var lightbox = document.querySelector(".lightbox");
     var lbItems = [];
     var lbIndex = 0;
+    var lbReturnFocus = null;
     function collectGroup(group) {
         return Array.prototype.slice.call(document.querySelectorAll('[data-lightbox="' + group + '"]'));
     }
@@ -558,9 +559,13 @@
         var group = item.getAttribute("data-lightbox");
         lbItems = collectGroup(group);
         lbIndex = lbItems.indexOf(item);
+        lbReturnFocus = item;
         renderLightbox();
         lightbox.classList.add("is-open");
+        lightbox.setAttribute("aria-hidden", "false");
         body.classList.add("lightbox-open");
+        var closeButton = lightbox.querySelector(".lb-close");
+        if (closeButton) closeButton.focus();
     }
     function renderLightbox() {
         var item = lbItems[lbIndex];
@@ -577,7 +582,10 @@
     }
     function closeLightbox() {
         lightbox.classList.remove("is-open");
+        lightbox.setAttribute("aria-hidden", "true");
         body.classList.remove("lightbox-open");
+        if (lbReturnFocus && typeof lbReturnFocus.focus === "function") lbReturnFocus.focus();
+        lbReturnFocus = null;
     }
     function lbStep(dir) {
         lbIndex = (lbIndex + dir + lbItems.length) % lbItems.length;
@@ -590,9 +598,12 @@
                 openLightbox(item);
             });
         });
-        lightbox.querySelector(".lb-close").addEventListener("click", closeLightbox);
-        lightbox.querySelector(".lb-prev").addEventListener("click", function () { lbStep(-1); });
-        lightbox.querySelector(".lb-next").addEventListener("click", function () { lbStep(1); });
+        var closeLightboxButton = lightbox.querySelector(".lb-close");
+        if (closeLightboxButton) closeLightboxButton.addEventListener("click", closeLightbox);
+        var prevLightboxButton = lightbox.querySelector(".lb-prev");
+        var nextLightboxButton = lightbox.querySelector(".lb-next");
+        if (prevLightboxButton) prevLightboxButton.addEventListener("click", function () { lbStep(-1); });
+        if (nextLightboxButton) nextLightboxButton.addEventListener("click", function () { lbStep(1); });
         lightbox.addEventListener("click", function (e) {
             if (e.target === lightbox) closeLightbox();
         });
@@ -605,12 +616,20 @@
             else if (openModal) closeModal(openModal);
             else if (body.classList.contains("nav-open")) {
                 body.classList.remove("nav-open");
-                if (toggle) toggle.setAttribute("aria-expanded", "false");
+                if (toggle) { toggle.setAttribute("aria-expanded", "false"); toggle.focus(); }
             }
         }
         if (lightbox && lightbox.classList.contains("is-open")) {
-            if (e.key === "ArrowLeft") lbStep(-1);
-            if (e.key === "ArrowRight") lbStep(1);
+            if (e.key === "ArrowLeft") { e.preventDefault(); lbStep(-1); }
+            if (e.key === "ArrowRight") { e.preventDefault(); lbStep(1); }
+            if (e.key === "Tab") {
+                var focusable = Array.prototype.slice.call(lightbox.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'));
+                if (focusable.length) {
+                    var first = focusable[0], last = focusable[focusable.length - 1];
+                    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+                    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+                }
+            }
         }
     });
 
@@ -1259,7 +1278,7 @@
                 var labelSel = "[data-lightbox], .foto-item, .work-box";
                 document.addEventListener("mouseover", function (e) {
                     var t = e.target.closest ? e.target.closest(labelSel) : null;
-                    if (t) { ring.textContent = "Lihat"; body.classList.add("is-cursor-label"); }
+                    if (t) { ring.textContent = "View"; body.classList.add("is-cursor-label"); }
                     else if (body.classList.contains("is-cursor-label")) { body.classList.remove("is-cursor-label"); ring.textContent = ""; }
                 });
                 document.addEventListener("click", function () {
