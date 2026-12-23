@@ -42,3 +42,13 @@
 @media (prefers-reduced-motion: reduce) {
   .karya-cover img, .foto-item img, .work-box img, .news-image img { transition: none; }
 }
+
+/* Stage 6.2 — keep portrait and gallery images fully visible */
+.profile-wrap{align-items:start;}
+.profile-photo-col{min-width:0;display:flex;flex-direction:column;align-items:center;}
+.profile-photo-col>img{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain!important;object-position:center!important;background:#090909;}
+.profile-photo-col .profile-status{align-self:flex-start;margin-top:1rem;}
+.about-images img,.work-box img,.foto-item img,.karya-cover img,.news-image img{object-fit:contain!important;object-position:center!important;background:#090909;}
+.split-image{background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;background-color:#090909;}
+@media(max-width:760px){.profile-wrap{grid-template-columns:minmax(0,1fr)!important;gap:2rem!important}.profile-photo-col{width:100%;max-width:560px;margin-inline:auto}.profile-photo-col>img{max-height:72vh}.profile-data{min-width:0}.profile-data .data-row{grid-template-columns:minmax(105px,.7fr) minmax(0,1.3fr);gap:.75rem}.profile-data .dv{overflow-wrap:anywhere}.split-image{min-height:58vw;background-size:contain!important}}
+@media(prefers-reduced-motion:reduce){.profile-photo-col>img,.about-images img,.split-image{transition:none!important;animation:none!important}}
