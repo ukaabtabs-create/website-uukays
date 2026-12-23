@@ -969,7 +969,7 @@ body.is-scrolled .to-top { opacity: 1; visibility: visible; transform: translate
    ========================================================================== */
 .modal {
     position: fixed; inset: 0; z-index: 2000; background: var(--paper);
-    opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility .45s;
+    opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s;
     overflow-y: auto; overscroll-behavior: contain;
 }
 .modal.is-open { opacity: 1; visibility: visible; }
