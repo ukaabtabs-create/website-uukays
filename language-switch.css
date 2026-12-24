@@ -4,3 +4,7 @@
 @media(max-width:1100px){.navbar .language-switch{top:14px;right:172px;width:40px;height:40px}}
 @media(max-width:600px){.navbar .language-switch{top:10px;right:122px}}
 @media print{.navbar .language-switch{display:none}}
+
+/* Reserve additional space for the theme control. */
+.navbar .language-switch{transform:translateX(-64px)!important}
+@media(max-width:600px){.navbar .language-switch{transform:translateX(-48px)!important}}
