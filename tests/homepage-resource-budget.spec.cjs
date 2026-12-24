@@ -1,10 +1,6 @@
 const { test, expect } = require("@playwright/test");
 
-// Initial local budgets, not production field targets. Tune after baseline runs.
-const budgets = {
-  maxRequests: 100,
-  maxEncodedBytes: 8 * 1024 * 1024
-};
+const budgets = require("./performance-budget.config.cjs");
 
 test("homepage stays within local resource budget", async ({ page, baseURL }, testInfo) => {
   await page.goto("/", { waitUntil: "load" });
