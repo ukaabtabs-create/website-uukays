@@ -187,3 +187,13 @@ test("mobile menu announces its expanded and collapsed state", async ({ page }) 
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(toggle).toHaveAttribute("aria-label", "Open menu");
 });
+
+test("local JavaScript is deferred to avoid blocking HTML parsing", async ({ page }) => {
+  for (const path of pages) {
+    await page.goto(path);
+    const blockingScripts = await page.locator("script[src]:not([defer]):not([async])").evaluateAll((scripts) =>
+      scripts.map((script) => script.getAttribute("src"))
+    );
+    expect(blockingScripts, "Parser-blocking scripts on " + path).toEqual([]);
+  }
+});
