@@ -5,6 +5,7 @@ Findings are review hints, not browser performance measurements.
 from html.parser import HTMLParser
 from pathlib import Path
 import sys
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -24,6 +25,14 @@ class ImageAudit(HTMLParser):
             if not src:  # May be populated by a lightbox at runtime.
                 return
             notes = []
+            url = urlsplit(src)
+            if not url.scheme and not url.netloc and url.path:
+                local = unquote(url.path)
+                target = ROOT / local.lstrip("/") if local.startswith("/") else self.page.parent / local
+                if not target.is_file():
+                    notes.append("local image not found")
+            if "alt" not in a:
+                notes.append("missing alt attribute")
             if a.get("loading", "").lower() == "lazy" and a.get("fetchpriority", "").lower() == "high":
                 notes.append("lazy loading conflicts with high fetch priority")
             if a.get("decoding", "").lower() not in ("async", "sync", "auto"):
