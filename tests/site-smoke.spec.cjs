@@ -148,7 +148,8 @@ test("interactive elements expose accessible names and form controls have labels
       const nameOf = (el) => {
         const labelledBy = el.getAttribute("aria-labelledby");
         const labelledText = labelledBy ? labelledBy.split(/\s+/).map((id) => document.getElementById(id)?.innerText || "").join(" ") : "";
-        return (el.getAttribute("aria-label") || labelledText || el.innerText || el.value || el.getAttribute("title") ||
+        const associatedLabels = el.labels ? Array.from(el.labels).map((label) => label.innerText || label.textContent || "").join(" ") : "";
+        return (el.getAttribute("aria-label") || labelledText || associatedLabels || el.innerText || el.value || el.getAttribute("title") ||
           Array.from(el.querySelectorAll("img[alt]")).map((img) => img.alt).join(" ")).trim();
       };
       const unnamed = Array.from(document.querySelectorAll("a[href], button, input, select, textarea"))
