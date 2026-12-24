@@ -6,6 +6,31 @@ const os = require("node:os");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 
+function isValidMeasurement(sample) {
+  return Boolean(
+    sample &&
+    sample.browser === "chromium" &&
+    Number.isSafeInteger(sample.requests) &&
+    sample.requests >= 0 &&
+    Number.isSafeInteger(sample.encodedBytes) &&
+    sample.encodedBytes >= 0 &&
+    typeof sample.measuredAt === "string" &&
+    Number.isFinite(Date.parse(sample.measuredAt))
+  );
+}
+
+function isSafeRunId(value) {
+  return /^[1-9][0-9]*$/.test(String(value));
+}
+
+function isSafeArchiveEntry(entry) {
+  return typeof entry === "string" &&
+    entry.length > 0 &&
+    !entry.startsWith("/") &&
+    !entry.includes("\\") &&
+    !entry.split("/").includes("..");
+}
+
 async function main() {
   const token = process.env.GITHUB_TOKEN;
   const repository = process.env.GITHUB_REPOSITORY;
@@ -40,12 +65,12 @@ async function main() {
   let collected = 0;
   try {
     for (const run of (runs.workflow_runs || [])) {
-      if (String(run.id) === currentRun) continue;
+      if (!isSafeRunId(run.id) || String(run.id) === currentRun) continue;
       const artifactData = await getJson(root + "/actions/runs/" + run.id + "/artifacts?per_page=100");
       const artifact = (artifactData.artifacts || [])
         .filter(item => !item.expired && item.name && item.name.startsWith("performance-history-"))
         .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
-      if (!artifact) continue;
+      if (!artifact || !isSafeRunId(artifact.id)) continue;
 
       const downloadResponse = await fetch(root + "/actions/artifacts/" + artifact.id + "/zip", { headers });
       if (!downloadResponse.ok) {
@@ -58,11 +83,11 @@ async function main() {
         .split(/\r?\n/)
         .filter(Boolean);
       const measurementEntry = entries.find(entry => path.posix.basename(entry) === "homepage-resource-budget.json");
-      if (!measurementEntry || measurementEntry.startsWith("/") || measurementEntry.split("/").includes("..")) continue;
+      if (!isSafeArchiveEntry(measurementEntry) || path.posix.basename(measurementEntry) !== "homepage-resource-budget.json") continue;
 
       const raw = execFileSync("unzip", ["-p", archivePath, measurementEntry], { encoding: "utf8", maxBuffer: 5 * 1024 * 1024 });
       const sample = JSON.parse(raw);
-      if (sample.browser !== "chromium" || !Number.isFinite(sample.requests) || !Number.isFinite(sample.encodedBytes) || !sample.measuredAt) {
+      if (!isValidMeasurement(sample)) {
         process.stderr.write("Skipping run " + run.id + ": incompatible or invalid measurement\n");
         continue;
       }
@@ -76,7 +101,9 @@ async function main() {
   console.log("Collected " + collected + " prior comparable Chromium measurement(s).");
 }
 
-main().catch(error => {
+module.exports = { isValidMeasurement, isSafeRunId, isSafeArchiveEntry };
+
+if (require.main === module) main().catch(error => {
   console.error(error.message);
   process.exitCode = 1;
 });
