@@ -3,7 +3,7 @@ on:
   push:
     branches: [main, stage6-professional-upgrade]
   pull_request:
-    branches: [main]
+    branches: [main, stage12-34-clock-regression-tests]
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,6 +31,8 @@ jobs:
         run: python scripts/audit_images.py
       - name: Test sitemap generator
         run: python -m unittest discover -s tests -p "test_*.py"
+      - name: Test animation clock regressions
+        run: node tests/animation-clock.test.cjs
       - name: Check JavaScript syntax
         shell: bash
         run: |
