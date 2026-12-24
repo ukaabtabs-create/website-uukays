@@ -58,3 +58,12 @@ test("rejects absolute, traversal, backslash, and empty archive paths", () => {
     assert.equal(isSafeArchiveEntry(entry), false);
   }
 });
+
+
+test("accepts only positive artifact sizes up to 10 MiB", () => {
+  assert.equal(isSafeArtifactSize(1), true);
+  assert.equal(isSafeArtifactSize(10 * 1024 * 1024), true);
+  for (const size of [0, -1, 10 * 1024 * 1024 + 1, 1.5, "1024", null, undefined]) {
+    assert.equal(isSafeArtifactSize(size), false);
+  }
+});
