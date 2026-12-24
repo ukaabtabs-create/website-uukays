@@ -220,3 +220,24 @@ test("gallery navigation, full-frame images and focus restoration", async ({ pag
   const fit = await first.locator("img").evaluate((img) => getComputedStyle(img).objectFit);
   expect(fit).toBe("contain");
 });
+
+
+test("live clock pauses in background tabs and refreshes when visible", async ({ page }) => {
+  await page.goto("/");
+  const clock = page.locator(".hero-clock .hc-time");
+  await expect(clock).toBeVisible();
+  const initial = await clock.textContent();
+
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await page.waitForTimeout(1200);
+  await expect(clock).toHaveText(initial);
+
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => false });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect.poll(() => clock.textContent(), { timeout: 2500 }).not.toBe(initial);
+});
