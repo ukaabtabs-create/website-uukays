@@ -1,0 +1,120 @@
+name: Performance budget
+
+on:
+  pull_request:
+    paths:
+      - "**/*.html"
+      - "**/*.css"
+      - "**/*.js"
+      - "tests/**"
+      - "playwright.config.cjs"
+      - ".github/workflows/performance.yml"
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: performance-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  homepage-resource-budget:
+    name: Homepage resource budget (Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install Playwright test runner
+        run: npm install --no-save --no-package-lock @playwright/test
+
+      - name: Test performance analysis tools
+        run: node --test tests/performance-baseline-analyzer.test.cjs tests/performance-trend-report.test.cjs tests/collect-performance-history.test.cjs
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser and performance budget tests
+        id: performance_tests
+        run: npx playwright test tests/homepage-resource-budget.spec.cjs --project=chromium
+
+      - name: Write performance test summary
+        if: always()
+        env:
+          TEST_OUTCOME: ${{ steps.performance_tests.outcome }}
+        run: |
+          {
+            echo "## Homepage performance budget"
+            echo
+            echo "- **Test result:** ${TEST_OUTCOME:-not-run}"
+            echo "- **Commit:** \`${GITHUB_SHA:0:7}\`"
+            echo "- **Browser:** Chromium"
+            echo "- **Scope:** tests/homepage-resource-budget.spec.cjs"
+            echo
+            if [ "${TEST_OUTCOME}" = "success" ]; then
+              echo "The homepage resource budget test completed successfully."
+            else
+              echo "The performance test did not complete successfully. Review the workflow logs and the diagnostics artifact below."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+
+      - name: Prepare cross-run performance history
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -eu
+          mkdir -p performance-history/history
+          measurement="$(find test-results -type f -name 'homepage-resource-budget.json' -print -quit 2>/dev/null || true)"
+          if [ -n "$measurement" ]; then
+            cp "$measurement" performance-history/homepage-resource-budget.json
+          fi
+
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            node scripts/collect-performance-history.cjs || echo "::warning::Could not collect prior run artifacts; retaining this run's measurement only."
+          fi
+
+          mapfile -d '' samples < <(find performance-history -type f -name '*.json' -print0)
+          if [ "${#samples[@]}" -eq 0 ]; then
+            echo "No measurement JSON was produced; skipping history report."
+            exit 0
+          fi
+          node scripts/performance-trend-report.cjs "${samples[@]}" > performance-history/trend-report.md
+
+      - name: Upload retained performance history
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-history-${{ github.run_number }}
+          path: performance-history/
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Upload test diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-test-diagnostics
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -47,6 +47,100 @@ test.describe("UKAABTABS static page smoke tests", () => {
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
   });
 
+  test("runtime remains usable when matchMedia and requestAnimationFrame are unavailable", async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.addInitScript(() => {
+      window.matchMedia = undefined;
+      window.requestAnimationFrame = undefined;
+    });
+    await page.goto("/");
+    await expect(page.locator(".theme-toggle")).toBeVisible();
+    const initialTheme = await page.locator("html").getAttribute("data-theme");
+    expect(["light", "dark"]).toContain(initialTheme);
+    await page.locator(".theme-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", initialTheme === "dark" ? "light" : "dark");
+    expect(errors).toEqual([]);
+  });
+
+  test("runtime tolerates a missing performance clock", async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.addInitScript(() => {
+      window.matchMedia = undefined;
+      window.requestAnimationFrame = undefined;
+      Object.defineProperty(window.performance, "now", { value: undefined, configurable: true });
+    });
+    await page.goto("/");
+    const toggle = page.locator(".theme-toggle");
+    await expect(toggle).toBeVisible();
+    const before = await page.locator("html").getAttribute("data-theme");
+    await toggle.click();
+    await expect(page.locator("html")).not.toHaveAttribute("data-theme", before || "");
+    await expect(page.locator(".hero-clock .hc-date")).not.toBeEmpty();
+    expect(errors).toEqual([]);
+  });
+
+  test("WIB clock works without Intl formatToParts", async ({ browser }) => {
+    const context = await browser.newContext({ timezoneId: "UTC" });
+    const page = await context.newPage();
+    try {
+      await page.addInitScript(() => {
+        Intl.DateTimeFormat.prototype.formatToParts = undefined;
+      });
+      await page.goto("/");
+      await expect(page.locator(".hero-clock .hc-h")).toHaveText(/^(0[0-9]|1[0-9]|2[0-3])$/);
+      const actual = await page.locator(".hero-clock .hc-h").textContent();
+      const expected = await page.evaluate(() => {
+        const now = new Date(Date.now() + 7 * 60 * 60 * 1000);
+        return String(now.getUTCHours()).padStart(2, "0");
+      });
+      expect(actual).toBe(expected);
+      await expect(page.locator(".hero-clock .hc-date")).not.toBeEmpty();
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("WIB date remains visible when Intl formatting is unavailable", async ({ browser }) => {
+    const context = await browser.newContext({ timezoneId: "UTC" });
+    const page = await context.newPage();
+    try {
+      await page.addInitScript(() => { window.Intl = undefined; });
+      await page.goto("/");
+      const date = page.locator(".hero-clock .hc-date");
+      await expect(date).toHaveText(/^(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday), \d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) \d{4}$/);
+      const expected = await page.evaluate(() => {
+        const wib = new Date(Date.now() + 7 * 60 * 60 * 1000);
+        const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        return days[wib.getUTCDay()] + ", " + wib.getUTCDate() + " " + months[wib.getUTCMonth()] + " " + wib.getUTCFullYear();
+      });
+      await expect(date).toHaveText(expected);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("intro audio retries on gesture after synchronous failure", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.__introAttempts = 0;
+      window.Audio = function () {
+        this.play = function () {
+          window.__introAttempts++;
+          if (window.__introAttempts === 1) throw new Error("Playback blocked");
+          return Promise.resolve();
+        };
+      };
+    });
+    await page.goto("/");
+    await expect.poll(() => page.evaluate(() => window.__introAttempts)).toBe(1);
+    expect(await page.evaluate(() => sessionStorage.getItem("uukays-intro"))).toBeNull();
+    await page.locator(".theme-toggle").click();
+    await expect.poll(() => page.evaluate(() => window.__introAttempts)).toBe(2);
+    await expect.poll(() => page.evaluate(() => sessionStorage.getItem("uukays-intro"))).toBe("1");
+  });
+
   test("theme toggle switches between light and dark", async ({ page }) => {
     await page.goto("/");
     const toggle = page.locator(".theme-toggle");
@@ -219,4 +313,17 @@ test("gallery navigation, full-frame images and focus restoration", async ({ pag
   await expect(lightbox).toHaveAttribute("aria-hidden", "true");
   const fit = await first.locator("img").evaluate((img) => getComputedStyle(img).objectFit);
   expect(fit).toBe("contain");
+});
+
+test("animation clock remains consistent without performance.now", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window.performance, "now", { value: undefined, configurable: true });
+    const nativeFrame = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (callback) => nativeFrame(() => callback(-1000000));
+  });
+  await page.goto("/");
+  const hero = page.locator(".home-page-title");
+  await expect(hero).toBeVisible();
+  await expect(hero).toHaveClass(/is-scrambling/, { timeout: 5000 });
+  await expect(hero).not.toHaveClass(/is-scrambling/, { timeout: 6000 });
 });
