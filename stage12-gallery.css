@@ -22,8 +22,10 @@
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: auto;
+  /* Reserve a consistent frame before lazy-loaded images arrive to reduce CLS. */
+  aspect-ratio: 4 / 3;
   object-fit: contain;
+  background: var(--card, #171717);
   transform: none;
   filter: none;
 }
