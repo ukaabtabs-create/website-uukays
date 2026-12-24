@@ -38,7 +38,7 @@ def inspect_images(root: Path = ROOT) -> tuple[list[str], list[str], list[tuple[
     image_files = sorted(
         path for path in root.rglob("*")
         if path.is_file() and path.suffix.lower() in IMAGE_SUFFIXES
-        and ".git" not in path.parts
+        and not any(part in {".git", "_site"} for part in path.relative_to(root).parts)
     )
 
     for asset in image_files:
@@ -73,7 +73,7 @@ def inspect_images(root: Path = ROOT) -> tuple[list[str], list[str], list[tuple[
 
 def main() -> int:
     errors, warnings, duplicates, duplicate_bytes = inspect_images()
-    print(f"Image audit: inspected {sum(1 for p in ROOT.rglob('*') if p.is_file() and p.suffix.lower() in IMAGE_SUFFIXES)} image assets.")
+    print(f"Image audit: inspected {sum(1 for p in ROOT.rglob('*') if p.is_file() and p.suffix.lower() in IMAGE_SUFFIXES and not any(part in {'.git', '_site'} for part in p.relative_to(ROOT).parts))} image assets.")
     for warning in warnings:
         print(f"WARNING: {warning}")
     if duplicates:
