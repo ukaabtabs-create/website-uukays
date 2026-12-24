@@ -5,6 +5,7 @@ const { test } = require("node:test");
 const {
   isValidMeasurement,
   isSafeRunId,
+  isSafeArtifactSize,
   isSafeArchiveEntry
 } = require("../scripts/collect-performance-history.cjs");
 
