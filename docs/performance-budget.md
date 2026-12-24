@@ -56,3 +56,14 @@ The report includes sample count and min/median/max for request count and encode
 ## Analyzer regression tests
 
 Stage 12.65 adds dependency-free Node.js tests for the baseline analyzer. CI verifies that one or two samples remain marked `insufficient-samples`, three samples produce min/median/max statistics, mixed-browser data is rejected, and missing numeric metrics fail validation. These tests validate the analysis rules; they do not manufacture additional measurement samples or automatically calibrate the budget.
+
+
+## Historical trend report
+
+Generate a chronological Markdown report from downloaded measurement JSON files:
+
+```sh
+node scripts/performance-trend-report.cjs run-1.json run-2.json run-3.json
+```
+
+The report lists each sample's timestamp, request count, encoded bytes, browser, and source filename. Fewer than three samples remain explicitly provisional; three or more are only reviewable and still require manual comparability and outlier review. Mixed-browser inputs are rejected. This report is descriptive only and never changes configured thresholds.
