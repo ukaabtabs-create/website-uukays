@@ -3,13 +3,17 @@ name: Optimize referenced photos to WebP
 on:
   workflow_dispatch:
 
+# Default-deny write access. Jobs must opt in to the minimum permissions they need.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   optimize:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # This job commits generated assets to the fixed upgrade branch.
+    permissions:
+      contents: write
     steps:
       - name: Check out upgrade branch
         uses: actions/checkout@v4
