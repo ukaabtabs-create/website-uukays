@@ -56,8 +56,10 @@ test.describe("UKAABTABS static page smoke tests", () => {
     });
     await page.goto("/");
     await expect(page.locator(".theme-toggle")).toBeVisible();
+    const initialTheme = await page.locator("html").getAttribute("data-theme");
+    expect(["light", "dark"]).toContain(initialTheme);
     await page.locator(".theme-toggle").click();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", initialTheme === "dark" ? "light" : "dark");
     expect(errors).toEqual([]);
   });
 
