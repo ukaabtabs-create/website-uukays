@@ -17,8 +17,9 @@
             removeListener: function () {}
         };
     }
-    var requestFrame = typeof window.requestAnimationFrame === "function"
-        ? function (callback) { return requestFrame(callback); }
+    var nativeRequestFrame = window.requestAnimationFrame;
+    var requestFrame = typeof nativeRequestFrame === "function"
+        ? function (callback) { return nativeRequestFrame.call(window, callback); }
         : function (callback) { return setTimeout(function () { callback(Date.now()); }, 16); };
 
     var reduceMotion = safeMatchMedia("(prefers-reduced-motion: reduce)").matches;
