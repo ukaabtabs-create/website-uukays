@@ -28,6 +28,8 @@ jobs:
           path: _site
 
   deploy:
+    # Manual dispatch may build a preview from another ref, but only main may publish.
+    if: github.ref == 'refs/heads/main'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
