@@ -19,13 +19,31 @@
     }
     /* Keep animation timestamps on one clock even without the Performance API. */
     var clockOrigin = Date.now();
+    var lastAnimationTime = 0;
+    var animationClockOffset = null;
     function animationClockNow() {
-        return window.performance && typeof window.performance.now === "function"
-            ? window.performance.now() : Date.now() - clockOrigin;
+        var elapsed = Date.now() - clockOrigin;
+        var value = elapsed;
+        try {
+            if (window.performance && typeof window.performance.now === "function") {
+                value = window.performance.now();
+                if (!isFinite(value)) throw new Error("Invalid animation timestamp");
+                if (animationClockOffset !== null) value += animationClockOffset;
+                lastAnimationTime = Math.max(lastAnimationTime, value);
+                return lastAnimationTime;
+            }
+        } catch (err) {}
+        // Keep the fallback on the same timeline if the performance clock fails.
+        if (animationClockOffset === null) animationClockOffset = lastAnimationTime - elapsed;
+        value = elapsed + animationClockOffset;
+        lastAnimationTime = Math.max(lastAnimationTime, value);
+        return lastAnimationTime;
     }
     var nativeRequestFrame = window.requestAnimationFrame;
-    var requestFrame = typeof nativeRequestFrame === "function"
-        ? function (callback) { return nativeRequestFrame.call(window, callback); }
+    /* Use the same clock for frame callbacks and animation start times, even
+       when a browser exposes RAF but not Performance.now(). */
+    var requestFrame = typeof nativeRequestFrame === "function" && typeof window.cancelAnimationFrame === "function"
+        ? function (callback) { return nativeRequestFrame.call(window, function () { callback(animationClockNow()); }); }
         : function (callback) { return setTimeout(function () { callback(animationClockNow()); }, 16); };
 
     function cancelFrame(id) {
@@ -181,25 +199,36 @@
     var introDone = false;
     try { introDone = sessionStorage.getItem("uukays-intro") === "1"; } catch (e) {}
     function markIntro() { try { sessionStorage.setItem("uukays-intro", "1"); } catch (e) {} }
+    var introArmed = false;
+    function armIntroGesture() {
+        if (introArmed) return;
+        introArmed = true;
+        var events = ["pointerdown", "keydown", "touchend", "click"];
+        var armed = function () {
+            events.forEach(function (ev) { document.removeEventListener(ev, armed, true); });
+            introArmed = false;
+            playIntroSound(true);
+        };
+        events.forEach(function (ev) { document.addEventListener(ev, armed, true); });
+    }
     function playIntroSound(fromGesture) {
         if (introDone) return;
         introDone = true;
-        var audio = new Audio(INTRO_SRC);
-        audio.volume = 0.85;
+        function failed() {
+            introDone = false;
+            if (!fromGesture) armIntroGesture();
+        }
         var pr;
-        try { pr = audio.play(); } catch (e) { pr = null; }
-        if (pr && typeof pr.then === "function") {
-            pr.then(markIntro).catch(function () {
-                /* browser blocked autoplay: play on the visitor's first tap/click/key instead */
-                introDone = false;
-                if (fromGesture) return;
-                var armed = function () {
-                    ["pointerdown", "keydown", "touchend", "click"].forEach(function (ev) { document.removeEventListener(ev, armed, true); });
-                    playIntroSound(true);
-                };
-                ["pointerdown", "keydown", "touchend", "click"].forEach(function (ev) { document.addEventListener(ev, armed, true); });
-            });
-        } else { markIntro(); }
+        try {
+            var audio = new Audio(INTRO_SRC);
+            audio.volume = 0.85;
+            pr = audio.play();
+        } catch (err) {
+            failed();
+            return;
+        }
+        if (pr && typeof pr.then === "function") pr.then(markIntro).catch(failed);
+        else markIntro();
     }
 
     /* ---------- Preloader: odometer counter + angled wipe ---------- */

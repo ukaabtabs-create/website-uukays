@@ -122,6 +122,25 @@ test.describe("UKAABTABS static page smoke tests", () => {
     }
   });
 
+  test("intro audio retries on gesture after synchronous failure", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.__introAttempts = 0;
+      window.Audio = function () {
+        this.play = function () {
+          window.__introAttempts++;
+          if (window.__introAttempts === 1) throw new Error("Playback blocked");
+          return Promise.resolve();
+        };
+      };
+    });
+    await page.goto("/");
+    await expect.poll(() => page.evaluate(() => window.__introAttempts)).toBe(1);
+    expect(await page.evaluate(() => sessionStorage.getItem("uukays-intro"))).toBeNull();
+    await page.locator(".theme-toggle").click();
+    await expect.poll(() => page.evaluate(() => window.__introAttempts)).toBe(2);
+    await expect.poll(() => page.evaluate(() => sessionStorage.getItem("uukays-intro"))).toBe("1");
+  });
+
   test("theme toggle switches between light and dark", async ({ page }) => {
     await page.goto("/");
     const toggle = page.locator(".theme-toggle");
@@ -294,4 +313,17 @@ test("gallery navigation, full-frame images and focus restoration", async ({ pag
   await expect(lightbox).toHaveAttribute("aria-hidden", "true");
   const fit = await first.locator("img").evaluate((img) => getComputedStyle(img).objectFit);
   expect(fit).toBe("contain");
+});
+
+test("animation clock remains consistent without performance.now", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window.performance, "now", { value: undefined, configurable: true });
+    const nativeFrame = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (callback) => nativeFrame(() => callback(-1000000));
+  });
+  await page.goto("/");
+  const hero = page.locator(".home-page-title");
+  await expect(hero).toBeVisible();
+  await expect(hero).toHaveClass(/is-scrambling/, { timeout: 5000 });
+  await expect(hero).not.toHaveClass(/is-scrambling/, { timeout: 6000 });
 });
