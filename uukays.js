@@ -353,14 +353,24 @@
 
     /* ---------- Mobile navigation ---------- */
     var toggle = document.querySelector(".navbar-toggle");
+    var nav = document.querySelector(".navbar-nav");
+    var mobileNavMQ = window.matchMedia("(max-width: 880px)");
     function setNavOpen(open) {
+        /* The desktop navigation is always visible; only collapse it on mobile. */
+        if (!mobileNavMQ.matches) open = false;
         body.classList.toggle("nav-open", open);
         if (toggle) {
             toggle.setAttribute("aria-expanded", open ? "true" : "false");
             toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
         }
+        if (nav) {
+            var hidden = mobileNavMQ.matches && !open;
+            nav.setAttribute("aria-hidden", hidden ? "true" : "false");
+            nav.inert = hidden;
+        }
     }
     if (toggle) {
+        setNavOpen(false);
         toggle.addEventListener("click", function () {
             setNavOpen(!body.classList.contains("nav-open"));
         });
@@ -373,6 +383,8 @@
                 setNavOpen(false);
             }
         });
+        if (mobileNavMQ.addEventListener) mobileNavMQ.addEventListener("change", function () { setNavOpen(false); });
+        else if (mobileNavMQ.addListener) mobileNavMQ.addListener(function () { setNavOpen(false); });
     }
 
     /* ---------- To top ---------- */
