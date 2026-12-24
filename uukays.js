@@ -181,25 +181,36 @@
     var introDone = false;
     try { introDone = sessionStorage.getItem("uukays-intro") === "1"; } catch (e) {}
     function markIntro() { try { sessionStorage.setItem("uukays-intro", "1"); } catch (e) {} }
+    var introArmed = false;
+    function armIntroGesture() {
+        if (introArmed) return;
+        introArmed = true;
+        var events = ["pointerdown", "keydown", "touchend", "click"];
+        var armed = function () {
+            events.forEach(function (ev) { document.removeEventListener(ev, armed, true); });
+            introArmed = false;
+            playIntroSound(true);
+        };
+        events.forEach(function (ev) { document.addEventListener(ev, armed, true); });
+    }
     function playIntroSound(fromGesture) {
         if (introDone) return;
         introDone = true;
-        var audio = new Audio(INTRO_SRC);
-        audio.volume = 0.85;
+        function failed() {
+            introDone = false;
+            if (!fromGesture) armIntroGesture();
+        }
         var pr;
-        try { pr = audio.play(); } catch (e) { pr = null; }
-        if (pr && typeof pr.then === "function") {
-            pr.then(markIntro).catch(function () {
-                /* browser blocked autoplay: play on the visitor's first tap/click/key instead */
-                introDone = false;
-                if (fromGesture) return;
-                var armed = function () {
-                    ["pointerdown", "keydown", "touchend", "click"].forEach(function (ev) { document.removeEventListener(ev, armed, true); });
-                    playIntroSound(true);
-                };
-                ["pointerdown", "keydown", "touchend", "click"].forEach(function (ev) { document.addEventListener(ev, armed, true); });
-            });
-        } else { markIntro(); }
+        try {
+            var audio = new Audio(INTRO_SRC);
+            audio.volume = 0.85;
+            pr = audio.play();
+        } catch (err) {
+            failed();
+            return;
+        }
+        if (pr && typeof pr.then === "function") pr.then(markIntro).catch(failed);
+        else markIntro();
     }
 
     /* ---------- Preloader: odometer counter + angled wipe ---------- */
