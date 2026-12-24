@@ -49,13 +49,13 @@ async function main() {
 
       const downloadResponse = await fetch(root + "/actions/artifacts/" + artifact.id + "/zip", { headers });
       if (!downloadResponse.ok) {
-        process.stderr.write("Skipping run " + run.id + ": artifact download returned " + downloadResponse.status + "\\n");
+        process.stderr.write("Skipping run " + run.id + ": artifact download returned " + downloadResponse.status + "\n");
         continue;
       }
       const archivePath = path.join(tempDir, String(run.id) + ".zip");
       fs.writeFileSync(archivePath, Buffer.from(await downloadResponse.arrayBuffer()));
       const entries = execFileSync("unzip", ["-Z1", archivePath], { encoding: "utf8" })
-        .split(/\\r?\\n/)
+        .split(/\r?\n/)
         .filter(Boolean);
       const measurementEntry = entries.find(entry => path.posix.basename(entry) === "homepage-resource-budget.json");
       if (!measurementEntry || measurementEntry.startsWith("/") || measurementEntry.split("/").includes("..")) continue;
@@ -63,11 +63,11 @@ async function main() {
       const raw = execFileSync("unzip", ["-p", archivePath, measurementEntry], { encoding: "utf8", maxBuffer: 5 * 1024 * 1024 });
       const sample = JSON.parse(raw);
       if (sample.browser !== "chromium" || !Number.isFinite(sample.requests) || !Number.isFinite(sample.encodedBytes) || !sample.measuredAt) {
-        process.stderr.write("Skipping run " + run.id + ": incompatible or invalid measurement\\n");
+        process.stderr.write("Skipping run " + run.id + ": incompatible or invalid measurement\n");
         continue;
       }
       const destination = path.join(outputDir, String(run.id) + ".json");
-      fs.writeFileSync(destination, JSON.stringify(sample, null, 2) + "\\n");
+      fs.writeFileSync(destination, JSON.stringify(sample, null, 2) + "\n");
       collected += 1;
     }
   } finally {
