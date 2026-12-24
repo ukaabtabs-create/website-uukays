@@ -1,10 +1,6 @@
 name: Optimize referenced photos to WebP
 
 on:
-  push:
-    branches: [stage6-professional-upgrade]
-    paths-ignore:
-      - "assets/optimized/**"
   workflow_dispatch:
 
 permissions:
@@ -49,8 +45,8 @@ jobs:
           done < <(find . -type f -name '*.js' -not -path './.git/*' -print0)
       - name: Install Playwright
         run: npm install --no-save --package-lock=false @playwright/test
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Install browser engines
+        run: npx playwright install --with-deps chromium firefox webkit
       - name: Run browser smoke tests
         run: npx playwright test
       - name: Commit verified optimized assets
