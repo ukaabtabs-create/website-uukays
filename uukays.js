@@ -34,8 +34,8 @@
         if (btn) {
             var isDark = theme === "dark";
             btn.setAttribute("aria-pressed", isDark ? "true" : "false");
-            btn.setAttribute("aria-label", isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap");
-            btn.setAttribute("title", isDark ? "Mode terang" : "Mode gelap");
+            btn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+            btn.setAttribute("title", isDark ? "Light mode" : "Dark mode");
         }
     }
 
@@ -69,7 +69,7 @@
             timeZone: "Asia/Jakarta",
             hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
         });
-        clockDateFmt = new Intl.DateTimeFormat("id-ID", {
+        clockDateFmt = new Intl.DateTimeFormat("en-GB", {
             timeZone: "Asia/Jakarta",
             weekday: "long", day: "numeric", month: "long", year: "numeric"
         });
@@ -117,7 +117,7 @@
         var heroClock = document.createElement("div");
         heroClock.className = "hero-clock";
         heroClock.setAttribute("role", "timer");
-        heroClock.setAttribute("aria-label", "Jam lokal Purbalingga");
+        heroClock.setAttribute("aria-label", "Local time in Purbalingga, Indonesia");
         heroClock.innerHTML =
             '<p class="hc-top"><span class="hc-dot" aria-hidden="true"></span>Purbalingga, Indonesia<span class="hc-slash">/</span><span class="hc-date"></span></p>' +
             '<p class="hc-time" aria-hidden="true"><span class="hc-h">00</span><span class="hc-colon">:</span><span class="hc-m">00</span><span class="hc-colon">:</span><span class="hc-s">00</span><span class="hc-zone">WIB</span></p>';
@@ -353,22 +353,24 @@
 
     /* ---------- Mobile navigation ---------- */
     var toggle = document.querySelector(".navbar-toggle");
+    function setNavOpen(open) {
+        body.classList.toggle("nav-open", open);
+        if (toggle) {
+            toggle.setAttribute("aria-expanded", open ? "true" : "false");
+            toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+        }
+    }
     if (toggle) {
         toggle.addEventListener("click", function () {
-            var open = body.classList.toggle("nav-open");
-            toggle.setAttribute("aria-expanded", open ? "true" : "false");
+            setNavOpen(!body.classList.contains("nav-open"));
         });
         document.querySelectorAll(".navbar-nav a").forEach(function (link) {
-            link.addEventListener("click", function () {
-                body.classList.remove("nav-open");
-                toggle.setAttribute("aria-expanded", "false");
-            });
+            link.addEventListener("click", function () { setNavOpen(false); });
         });
         document.addEventListener("click", function (e) {
             if (body.classList.contains("nav-open") &&
                 !e.target.closest(".navbar-nav") && !e.target.closest(".navbar-toggle")) {
-                body.classList.remove("nav-open");
-                toggle.setAttribute("aria-expanded", "false");
+                setNavOpen(false);
             }
         });
     }
@@ -475,7 +477,7 @@
             slides.forEach(function (_, i) {
                 var dot = document.createElement("button");
                 dot.type = "button";
-                dot.setAttribute("aria-label", "Hadist " + (i + 1));
+                dot.setAttribute("aria-label", "Hadith " + (i + 1));
                 dot.addEventListener("click", function () { showSlide(i); startAuto(); });
                 dotsWrap.appendChild(dot);
             });
@@ -521,6 +523,7 @@
 
     /* ---------- Fullscreen modals ---------- */
     var openModal = null;
+    var modalReturnFocus = null;
     function lockScroll() { body.classList.add("modal-open"); }
     function unlockScroll() { body.classList.remove("modal-open"); }
     document.querySelectorAll("[data-modal-target]").forEach(function (trigger) {
@@ -532,8 +535,11 @@
             modal.setAttribute("aria-hidden", "false");
             lockScroll();
             openModal = modal;
+            modalReturnFocus = trigger;
             var closeBtn = modal.querySelector(".close-modal");
-            if (closeBtn) closeBtn.focus();
+            if (closeBtn) window.requestAnimationFrame(function () {
+                if (openModal === modal) closeBtn.focus();
+            });
         });
     });
     function closeModal(modal) {
@@ -542,6 +548,8 @@
         modal.setAttribute("aria-hidden", "true");
         unlockScroll();
         openModal = null;
+        if (modalReturnFocus && typeof modalReturnFocus.focus === "function") modalReturnFocus.focus();
+        modalReturnFocus = null;
     }
     document.querySelectorAll(".modal .close-modal").forEach(function (btn) {
         btn.addEventListener("click", function () { closeModal(btn.closest(".modal")); });
@@ -551,6 +559,7 @@
     var lightbox = document.querySelector(".lightbox");
     var lbItems = [];
     var lbIndex = 0;
+    var lbReturnFocus = null;
     function collectGroup(group) {
         return Array.prototype.slice.call(document.querySelectorAll('[data-lightbox="' + group + '"]'));
     }
@@ -558,9 +567,13 @@
         var group = item.getAttribute("data-lightbox");
         lbItems = collectGroup(group);
         lbIndex = lbItems.indexOf(item);
+        lbReturnFocus = item;
         renderLightbox();
         lightbox.classList.add("is-open");
+        lightbox.setAttribute("aria-hidden", "false");
         body.classList.add("lightbox-open");
+        var closeButton = lightbox.querySelector(".lb-close");
+        if (closeButton) closeButton.focus();
     }
     function renderLightbox() {
         var item = lbItems[lbIndex];
@@ -577,7 +590,10 @@
     }
     function closeLightbox() {
         lightbox.classList.remove("is-open");
+        lightbox.setAttribute("aria-hidden", "true");
         body.classList.remove("lightbox-open");
+        if (lbReturnFocus && typeof lbReturnFocus.focus === "function") lbReturnFocus.focus();
+        lbReturnFocus = null;
     }
     function lbStep(dir) {
         lbIndex = (lbIndex + dir + lbItems.length) % lbItems.length;
@@ -590,9 +606,12 @@
                 openLightbox(item);
             });
         });
-        lightbox.querySelector(".lb-close").addEventListener("click", closeLightbox);
-        lightbox.querySelector(".lb-prev").addEventListener("click", function () { lbStep(-1); });
-        lightbox.querySelector(".lb-next").addEventListener("click", function () { lbStep(1); });
+        var closeLightboxButton = lightbox.querySelector(".lb-close");
+        if (closeLightboxButton) closeLightboxButton.addEventListener("click", closeLightbox);
+        var prevLightboxButton = lightbox.querySelector(".lb-prev");
+        var nextLightboxButton = lightbox.querySelector(".lb-next");
+        if (prevLightboxButton) prevLightboxButton.addEventListener("click", function () { lbStep(-1); });
+        if (nextLightboxButton) nextLightboxButton.addEventListener("click", function () { lbStep(1); });
         lightbox.addEventListener("click", function (e) {
             if (e.target === lightbox) closeLightbox();
         });
@@ -604,13 +623,29 @@
             if (lightbox && lightbox.classList.contains("is-open")) closeLightbox();
             else if (openModal) closeModal(openModal);
             else if (body.classList.contains("nav-open")) {
-                body.classList.remove("nav-open");
-                if (toggle) toggle.setAttribute("aria-expanded", "false");
+                setNavOpen(false);
+                if (toggle) toggle.focus();
+            }
+        }
+        if (openModal && e.key === "Tab") {
+            var modalFocusables = Array.prototype.slice.call(openModal.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+            if (modalFocusables.length) {
+                var modalFirst = modalFocusables[0], modalLast = modalFocusables[modalFocusables.length - 1];
+                if (e.shiftKey && document.activeElement === modalFirst) { e.preventDefault(); modalLast.focus(); }
+                else if (!e.shiftKey && document.activeElement === modalLast) { e.preventDefault(); modalFirst.focus(); }
             }
         }
         if (lightbox && lightbox.classList.contains("is-open")) {
-            if (e.key === "ArrowLeft") lbStep(-1);
-            if (e.key === "ArrowRight") lbStep(1);
+            if (e.key === "ArrowLeft") { e.preventDefault(); lbStep(-1); }
+            if (e.key === "ArrowRight") { e.preventDefault(); lbStep(1); }
+            if (e.key === "Tab") {
+                var focusable = Array.prototype.slice.call(lightbox.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'));
+                if (focusable.length) {
+                    var first = focusable[0], last = focusable[focusable.length - 1];
+                    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+                    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+                }
+            }
         }
     });
 
@@ -619,21 +654,37 @@
         btn.addEventListener("click", function (e) {
             e.preventDefault();
             var url = window.location.href;
-            function done() {
-                var original = btn.innerHTML;
-                btn.innerHTML = "&#10003;";
-                btn.setAttribute("aria-label", "Tersalin");
-                setTimeout(function () { btn.innerHTML = original; }, 1600);
+            var original = btn.innerHTML;
+            var originalLabel = btn.getAttribute("aria-label");
+            var resetTimer;
+            function feedback(success) {
+                clearTimeout(resetTimer);
+                btn.innerHTML = success ? "&#10003;" : "!";
+                btn.setAttribute("aria-label", success ? "Link copied" : "Could not copy link");
+                resetTimer = setTimeout(function () {
+                    btn.innerHTML = original;
+                    if (originalLabel === null) btn.removeAttribute("aria-label");
+                    else btn.setAttribute("aria-label", originalLabel);
+                }, 1600);
+            }
+            function fallbackCopy() {
+                var tmp = document.createElement("textarea");
+                tmp.value = url;
+                tmp.setAttribute("readonly", "");
+                tmp.style.position = "fixed";
+                tmp.style.opacity = "0";
+                document.body.appendChild(tmp);
+                tmp.select();
+                var copied = false;
+                try { copied = document.execCommand("copy"); } catch (err) {}
+                document.body.removeChild(tmp);
+                btn.focus();
+                feedback(copied);
             }
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(url).then(done).catch(done);
+                navigator.clipboard.writeText(url).then(function () { feedback(true); }).catch(fallbackCopy);
             } else {
-                var tmp = document.createElement("textarea");
-                tmp.value = url; document.body.appendChild(tmp);
-                tmp.select();
-                try { document.execCommand("copy"); } catch (err) {}
-                document.body.removeChild(tmp);
-                done();
+                fallbackCopy();
             }
         });
     });
@@ -648,13 +699,19 @@
             var message = form.querySelector('[name="message"]').value.trim();
             var status = form.querySelector(".form-status");
             if (!name || !message) {
-                if (status) status.textContent = "Mohon isi nama dan pesan terlebih dahulu.";
+                if (status) status.textContent = "Please enter your name and message first.";
                 return;
             }
-            var subject = encodeURIComponent("Pesan dari " + name + " — Website Ukasyah");
+            var emailField = form.querySelector('[name="email"]');
+            if (email && !emailField.validity.valid) {
+                if (status) status.textContent = "Please enter a valid email address or leave it blank.";
+                emailField.focus();
+                return;
+            }
+            var subject = encodeURIComponent("Message from " + name + " — Ukasyah's Website");
             var bodyText = encodeURIComponent(message + "\n\n— " + name + (email ? " (" + email + ")" : ""));
             window.location.href = "mailto:ukaabtabs@gmail.com?subject=" + subject + "&body=" + bodyText;
-            if (status) status.textContent = "Membuka aplikasi email… Terima kasih, " + name + "!";
+            if (status) status.textContent = "Opening your email app… Thank you, " + name + "!";
         });
     }
 
@@ -1259,7 +1316,7 @@
                 var labelSel = "[data-lightbox], .foto-item, .work-box";
                 document.addEventListener("mouseover", function (e) {
                     var t = e.target.closest ? e.target.closest(labelSel) : null;
-                    if (t) { ring.textContent = "Lihat"; body.classList.add("is-cursor-label"); }
+                    if (t) { ring.textContent = "View"; body.classList.add("is-cursor-label"); }
                     else if (body.classList.contains("is-cursor-label")) { body.classList.remove("is-cursor-label"); ring.textContent = ""; }
                 });
                 document.addEventListener("click", function () {

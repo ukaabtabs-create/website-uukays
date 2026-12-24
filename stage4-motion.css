@@ -47,3 +47,28 @@ img { color: transparent; }
   .motion-ready .motion-reveal { opacity: 1; transform: none; }
   .upper-page .hero-bg { transform: none; }
 }
+
+/* Stage 12.0 — final interaction polish */
+:root { --polish-focus: #efc400; }
+:where(main, section, [id]) { scroll-margin-top: 6rem; }
+:where(.c-btn, .nav-link, .karya-filter button, .carousel-nav button,
+       .lb-close, .lb-prev, .lb-next, .share-toggle):focus-visible {
+  outline: 2px solid var(--polish-focus);
+  outline-offset: 4px;
+}
+:where(.karya-card, .work-box, .news-card):focus-within {
+  border-color: var(--polish-focus);
+}
+:where(.c-btn, .navbar .nav-link, .karya-filter button) {
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  .foto-item { transition: filter .3s ease; }
+  .foto-item:hover { filter: brightness(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .foto-item, .c-btn, .karya-card, .work-box, .news-card {
+    transition: none !important;
+  }
+  .c-btn:hover { transform: none !important; }
+}

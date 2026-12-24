@@ -11,7 +11,7 @@
  empty.setAttribute("role","status");
  empty.setAttribute("aria-live","polite");
  empty.hidden=true;
- empty.textContent="Belum ada project pada kategori ini. Karya baru akan ditambahkan di sini.";
+ empty.textContent="No projects in this category yet. New work will appear here.";
  if(grid)grid.appendChild(empty);
  buttons.forEach(function(btn){
   btn.addEventListener("click",function(){

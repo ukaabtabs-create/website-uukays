@@ -15,13 +15,15 @@
     img{width:54px;height:54px;object-fit:contain;margin:0 auto 28px}.eyebrow{font:600 11px/1.4 ui-monospace,monospace;letter-spacing:.22em;color:var(--accent);text-transform:uppercase}
     h1{font-size:clamp(64px,15vw,132px);line-height:.95;letter-spacing:-.08em;margin:16px 0;color:var(--paper)}
     p{color:var(--muted);max-width:42ch;margin:0 auto 28px}.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+    .skip-link{position:fixed;z-index:10;top:12px;left:12px;transform:translateY(-160%);background:var(--accent);color:#111;padding:12px 18px;border:0}.skip-link:focus{transform:translateY(0);outline:3px solid var(--paper);outline-offset:3px}
     a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border:1px solid var(--accent);color:var(--paper);text-decoration:none;font-size:13px;font-weight:650;letter-spacing:.04em}
     a.primary{background:var(--accent);color:#111}a:focus-visible{outline:2px solid var(--paper);outline-offset:4px}
   </style>
 </head>
 <body>
-  <main>
-    <img src="ukaabtabs-mark.png" alt="UKAABTABS monogram">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <main id="main-content">
+    <img src="ukaabtabs-mark.png" alt="UKAABTABS monogram" decoding="async">
     <p class="eyebrow">UKAABTABS® · CREATIVE DEVELOPER</p>
     <h1>404</h1>
     <p>This page may have moved, or the link may be outdated. Let's get you back to the work.</p>
