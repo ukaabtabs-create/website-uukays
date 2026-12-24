@@ -20,8 +20,12 @@
     var nativeRequestFrame = window.requestAnimationFrame;
     var requestFrame = typeof nativeRequestFrame === "function"
         ? function (callback) { return nativeRequestFrame.call(window, callback); }
-        : function (callback) { return setTimeout(function () { callback(Date.now()); }, 16); };
+        : function (callback) { return setTimeout(function () { callback(performance.now()); }, 16); };
 
+    function cancelFrame(id) {
+        if (typeof window.cancelAnimationFrame === "function") window.cancelAnimationFrame(id);
+        else clearTimeout(id);
+    }
     var reduceMotion = safeMatchMedia("(prefers-reduced-motion: reduce)").matches;
     var saveData = !!(navigator.connection && navigator.connection.saveData);
     var lowPower = saveData || (navigator.deviceMemory && navigator.deviceMemory <= 2);
@@ -733,7 +737,7 @@
     }
 
     /* ---------- Custom cursor: electric plasma trail (canvas) ---------- */
-    var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    var finePointer = safeMatchMedia("(hover: hover) and (pointer: fine)").matches;
     if (finePointer && !reduceMotion && !lowPower) {
         var canvas = document.createElement("canvas");
         canvas.className = "plasma-canvas";
@@ -846,7 +850,7 @@
         document.addEventListener("mouseup", function () { body.classList.remove("is-cursor-down"); });
         document.addEventListener("mouseleave", function () {
             body.classList.add("is-cursor-hidden");
-            if (raf) window.cancelAnimationFrame(raf);
+            if (raf) cancelFrame(raf);
             raf = 0;
             ctx.clearRect(0, 0, W, H);
         });
@@ -856,7 +860,7 @@
         });
         document.addEventListener("visibilitychange", function () {
             if (document.hidden) {
-                if (raf) window.cancelAnimationFrame(raf);
+                if (raf) cancelFrame(raf);
                 raf = 0;
                 ctx.clearRect(0, 0, W, H);
             } else {
@@ -961,7 +965,7 @@
        FX LAYER — hover + parallax on every element (pairs with uukays-v2.css)
        ========================================================================== */
     (function fxLayer() {
-        var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+        var fine = safeMatchMedia("(hover: hover) and (pointer: fine)").matches;
         var canTranslate = !!(window.CSS && CSS.supports && CSS.supports("translate", "0 1px"));
         function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
         function lerp(a, b, t) { return a + (b - a) * t; }
@@ -1379,7 +1383,7 @@
         var GLYPHS = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#$%&*+/<>=?";
         var NAME_RE = /ukasyah\s*['\u2019]?\s*abdurrohman/i;
         var raf = window.requestAnimationFrame.bind(window);
-        var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+        var fine = safeMatchMedia("(hover: hover) and (pointer: fine)").matches;
 
         function textNodes(el) {
             var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), a = [], n;
