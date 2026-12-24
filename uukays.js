@@ -64,6 +64,7 @@
     var footClockEls = [];
     var clockTimeFmt = null;
     var clockDateFmt = null;
+    var clockTimer = null;
     try {
         clockTimeFmt = new Intl.DateTimeFormat("en-GB", {
             timeZone: "Asia/Jakarta",
@@ -97,6 +98,7 @@
     }
 
     function paintClock() {
+        if (document.hidden) { clockTimer = null; return; }
         var t = clockNow();
         heroClockEls.forEach(function (el) {
             var h = el.querySelector(".hc-h");
@@ -109,8 +111,18 @@
             if (d && t.date) d.textContent = t.date;
         });
         footClockEls.forEach(function (el) { el.textContent = t.h + ":" + t.m + ":" + t.s + " WIB"; });
-        setTimeout(paintClock, 1000 - (Date.now() % 1000) + 30);
+        if (clockTimer) clearTimeout(clockTimer);
+        clockTimer = setTimeout(paintClock, 1000 - (Date.now() % 1000) + 30);
     }
+
+    document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+            if (clockTimer) clearTimeout(clockTimer);
+            clockTimer = null;
+        } else if (heroClockEls.length || footClockEls.length) {
+            paintClock();
+        }
+    });
 
     var heroContent = document.querySelector(".upper-page .hero-content");
     if (heroContent && !heroContent.querySelector(".hero-clock")) {
