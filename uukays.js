@@ -47,8 +47,12 @@
         : function (callback) { return setTimeout(function () { callback(animationClockNow()); }, 16); };
 
     function cancelFrame(id) {
-        if (typeof window.cancelAnimationFrame === "function") window.cancelAnimationFrame(id);
-        else clearTimeout(id);
+        // Match the cancellation mechanism to the scheduler actually used.
+        if (typeof nativeRequestFrame === "function" && typeof window.cancelAnimationFrame === "function") {
+            window.cancelAnimationFrame(id);
+        } else {
+            clearTimeout(id);
+        }
     }
     var reduceMotion = safeMatchMedia("(prefers-reduced-motion: reduce)").matches;
     var saveData = !!(navigator.connection && navigator.connection.saveData);
