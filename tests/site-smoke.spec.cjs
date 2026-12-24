@@ -198,3 +198,22 @@ test("local JavaScript is deferred to avoid blocking HTML parsing", async ({ pag
     expect(blockingScripts, "Parser-blocking scripts on " + path).toEqual([]);
   }
 });
+
+test("gallery navigation, full-frame images and focus restoration", async ({ page }) => {
+  await page.goto("/foto.html");
+  const items = page.locator(".foto-grid [data-lightbox]");
+  const first = items.first();
+  const lightbox = page.locator(".lightbox");
+  await first.click();
+  await expect(lightbox).toHaveAttribute("aria-hidden", "false");
+  await expect(lightbox.locator(".lb-count")).toHaveText("1 / " + await items.count());
+  await page.keyboard.press("ArrowRight");
+  await expect(lightbox.locator(".lb-count")).toHaveText("2 / " + await items.count());
+  await page.keyboard.press("ArrowLeft");
+  await expect(lightbox.locator(".lb-count")).toHaveText("1 / " + await items.count());
+  await page.keyboard.press("Escape");
+  await expect(first).toBeFocused();
+  await expect(lightbox).toHaveAttribute("aria-hidden", "true");
+  const fit = await first.locator("img").evaluate((img) => getComputedStyle(img).objectFit);
+  expect(fit).toBe("contain");
+});
