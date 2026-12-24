@@ -1,0 +1,19 @@
+/* Stage 12.2 — Project showcase. Scoped to the work page. */
+.page-work .karya-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 19rem),1fr)); gap:clamp(1rem,2.5vw,2rem); align-items:stretch; }
+.page-work .karya-card { display:flex; flex-direction:column; min-width:0; border:1px solid var(--outline); border-radius:12px; background:var(--card); overflow:hidden; }
+.page-work .karya-card[hidden] { display:none !important; }
+.page-work .karya-cover { display:block; aspect-ratio:4 / 3; overflow:hidden; background:#101010; }
+.page-work .karya-cover img { width:100%; height:100%; object-fit:contain !important; object-position:center; }
+.page-work .karya-body { display:flex; flex:1; flex-direction:column; align-items:flex-start; gap:.65rem; padding:clamp(1.1rem,2vw,1.6rem); }
+.page-work .karya-body h2 { font-size:clamp(1.4rem,2.2vw,2rem); line-height:1.15; text-wrap:balance; }
+.page-work .karya-body p { margin:0; }
+.page-work .karya-body .karya-type { color:var(--accent); font-size:.75rem; letter-spacing:.12em; text-transform:uppercase; }
+.page-work .karya-body .c-btn { margin-top:auto; }
+.page-work .karya-tools { display:flex; flex-wrap:wrap; gap:.6rem; }
+.page-work .karya-filter { min-height:44px; }
+.page-work .karya-filter[aria-pressed="true"] { border-color:var(--accent); }
+.page-work .karya-card a:focus-visible, .page-work .karya-filter:focus-visible { outline:2px solid var(--accent-2); outline-offset:3px; }
+.page-work .s5-empty { grid-column:1 / -1; }
+.page-work .s5-empty[hidden] { display:none !important; }
+@media(max-width:600px) { .page-work .karya-grid { grid-template-columns:minmax(0,1fr); } }
+@media(prefers-reduced-motion:reduce) { .page-work .karya-card, .page-work .karya-cover img { transition:none !important; } }
