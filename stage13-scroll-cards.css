@@ -1,0 +1,42 @@
+/* Stage 13 — Scroll-linked card motion inspired by stacked scroll cards. */
+:root { --scroll-card-accent: var(--brand-gold, #e7c34f); }
+
+/* The three visual areas shown in the design references. */
+.page-home .about-images img,
+.page-home .works-mosaic .work-box,
+.page-home .news-track .news-card {
+  --card-scroll-progress: 0;
+  transform: translate3d(0, calc((1 - var(--card-scroll-progress)) * 34px), 0)
+             scale(calc(.965 + var(--card-scroll-progress) * .035));
+  opacity: calc(.68 + var(--card-scroll-progress) * .32);
+  transform-origin: center top;
+  transition: box-shadow .25s ease, border-color .25s ease;
+  will-change: transform, opacity;
+}
+.page-home .about-images img { box-shadow: 0 18px 50px rgba(0,0,0,.22); }
+.page-home .works-mosaic .work-box,
+.page-home .news-track .news-card {
+  box-shadow: 0 22px 55px rgba(0,0,0,.18);
+}
+.page-home .about-images img.is-scroll-card-active,
+.page-home .works-mosaic .work-box.is-scroll-card-active,
+.page-home .news-track .news-card.is-scroll-card-active {
+  border-color: color-mix(in srgb, var(--scroll-card-accent) 55%, transparent);
+}
+@media (max-width: 760px) {
+  .page-home .about-images img,
+  .page-home .works-mosaic .work-box,
+  .page-home .news-track .news-card {
+    transform: translate3d(0, calc((1 - var(--card-scroll-progress)) * 18px), 0)
+               scale(calc(.98 + var(--card-scroll-progress) * .02));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-home .about-images img,
+  .page-home .works-mosaic .work-box,
+  .page-home .news-track .news-card {
+    transform: none !important;
+    opacity: 1 !important;
+    will-change: auto;
+  }
+}
