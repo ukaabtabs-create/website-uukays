@@ -626,8 +626,24 @@
         btn.addEventListener("click", function () { closeModal(btn.closest(".modal")); });
     });
 
+    /* ---------- Keyboard skip link ---------- */
+    var skipLink = document.querySelector('a.skip-link[href="#main-content"]');
+    var mainContent = document.getElementById("main-content");
+    if (skipLink && mainContent) {
+        if (!mainContent.hasAttribute("tabindex")) mainContent.setAttribute("tabindex", "-1");
+        skipLink.addEventListener("click", function () { mainContent.focus(); });
+    }
+
     /* ---------- Lightbox ---------- */
     var lightbox = document.querySelector(".lightbox");
+    if (lightbox) {
+        var liveCount = lightbox.querySelector(".lb-count");
+        if (liveCount) {
+            liveCount.setAttribute("role", "status");
+            liveCount.setAttribute("aria-live", "polite");
+            liveCount.setAttribute("aria-atomic", "true");
+        }
+    }
     var lbItems = [];
     var lbIndex = 0;
     var lbReturnFocus = null;
