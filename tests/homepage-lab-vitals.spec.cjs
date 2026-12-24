@@ -6,6 +6,7 @@ test("record homepage lab performance", async ({ page, browserName }, testInfo) 
   await page.addInitScript(() => {
     const metrics = { lcpMs: null, cls: 0, supported: [] };
     window.__labVitals = metrics;
+    let sessionStart = 0, lastShift = 0, sessionValue = 0;
     const types = PerformanceObserver.supportedEntryTypes || [];
     for (const type of ["largest-contentful-paint", "layout-shift"]) {
       if (!types.includes(type)) continue;
@@ -14,8 +15,15 @@ test("record homepage lab performance", async ({ page, browserName }, testInfo) 
         for (const entry of list.getEntries()) {
           if (type === "largest-contentful-paint") metrics.lcpMs = entry.startTime;
           if (type === "layout-shift" && !entry.hadRecentInput) {
-            // Diagnostic sum, not the CLS session-window calculation.
-            metrics.cls += entry.value;
+            if (sessionValue > 0 && entry.startTime - lastShift < 1000 &&
+                entry.startTime - sessionStart < 5000) {
+              sessionValue += entry.value;
+            } else {
+              sessionStart = entry.startTime;
+              sessionValue = entry.value;
+            }
+            lastShift = entry.startTime;
+            metrics.cls = Math.max(metrics.cls, sessionValue);
           }
         }
       });
