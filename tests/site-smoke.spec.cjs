@@ -63,6 +63,23 @@ test.describe("UKAABTABS static page smoke tests", () => {
     expect(errors).toEqual([]);
   });
 
+  test("runtime tolerates a missing performance clock", async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.addInitScript(() => {
+      window.matchMedia = undefined;
+      window.requestAnimationFrame = undefined;
+      Object.defineProperty(window.performance, "now", { value: undefined, configurable: true });
+    });
+    await page.goto("/");
+    const toggle = page.locator(".theme-toggle");
+    await expect(toggle).toBeVisible();
+    const before = await page.locator("html").getAttribute("data-theme");
+    await toggle.click();
+    await expect(page.locator("html")).not.toHaveAttribute("data-theme", before || "");
+    expect(errors).toEqual([]);
+  });
+
   test("theme toggle switches between light and dark", async ({ page }) => {
     await page.goto("/");
     const toggle = page.locator(".theme-toggle");
