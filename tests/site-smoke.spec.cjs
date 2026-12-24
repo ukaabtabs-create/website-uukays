@@ -183,13 +183,20 @@ test("mobile menu announces its expanded and collapsed state", async ({ page }) 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const toggle = page.locator(".navbar-toggle");
+  const nav = page.locator(".navbar-nav");
   await expect(toggle).toHaveAttribute("aria-label", "Open menu");
+  await expect(nav).toHaveAttribute("aria-hidden", "true");
+  await expect(nav).toHaveAttribute("inert", "");
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   await expect(toggle).toHaveAttribute("aria-label", "Close menu");
+  await expect(nav).toHaveAttribute("aria-hidden", "false");
+  await expect(nav).not.toHaveAttribute("inert", "");
   await page.keyboard.press("Escape");
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(toggle).toHaveAttribute("aria-label", "Open menu");
+  await expect(nav).toHaveAttribute("aria-hidden", "true");
+  await expect(nav).toHaveAttribute("inert", "");
 });
 
 test("local JavaScript is deferred to avoid blocking HTML parsing", async ({ page }) => {
