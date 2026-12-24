@@ -28,11 +28,11 @@ function isSafeArtifactSize(value) {
 }
 
 function isSafeArchiveEntry(entry) {
-  return typeof entry === "string" &&
-    entry.length > 0 &&
-    !entry.startsWith("/") &&
-    !entry.includes("\\") &&
-    !entry.split("/").includes("..");
+  if (typeof entry !== "string" || entry.length === 0) return false;
+  if (entry.startsWith("/") || entry.includes("\\") || entry.includes("\0")) return false;
+  if (/^[a-zA-Z]:/.test(entry)) return false;
+  const segments = entry.split("/");
+  return segments.every(segment => segment !== "" && segment !== "." && segment !== "..");
 }
 
 async function main() {
