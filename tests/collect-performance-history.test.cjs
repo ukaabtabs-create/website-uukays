@@ -54,12 +54,23 @@ test("accepts a normal archive measurement path", () => {
   assert.equal(isSafeArchiveEntry("performance-history/homepage-resource-budget.json"), true);
 });
 
-test("rejects absolute, traversal, backslash, and empty archive paths", () => {
-  for (const entry of ["/tmp/homepage-resource-budget.json", "../homepage-resource-budget.json", "a/../homepage-resource-budget.json", "a\\..\\homepage-resource-budget.json", ""]) {
-    assert.equal(isSafeArchiveEntry(entry), false);
+test("rejects absolute, traversal, backslash, empty, and non-canonical archive paths", () => {
+  for (const entry of [
+    "/tmp/homepage-resource-budget.json",
+    "../homepage-resource-budget.json",
+    "a/../homepage-resource-budget.json",
+    "a\\..\\homepage-resource-budget.json",
+    "",
+    "./homepage-resource-budget.json",
+    "a/./homepage-resource-budget.json",
+    "a//homepage-resource-budget.json",
+    "a/",
+    "C:/temp/homepage-resource-budget.json",
+    "a/\0/homepage-resource-budget.json"
+  ]) {
+    assert.equal(isSafeArchiveEntry(entry), false, JSON.stringify(entry));
   }
 });
-
 
 test("accepts only positive artifact sizes up to 10 MiB", () => {
   assert.equal(isSafeArtifactSize(1), true);
