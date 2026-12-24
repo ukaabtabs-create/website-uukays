@@ -216,8 +216,13 @@
             setTimeout(finishPreloader, 1600);
         }
     } else {
-        revealThemeToggle();
-        /* first page of the visit has no preloader: play once the page has loaded */
+        /* Keep the theme control hidden during the initial page reveal, even when the loader was already seen. */
+        var revealAfterPageReady = function () {
+            setTimeout(revealThemeToggle, reduceMotion ? 150 : 1800);
+        };
+        if (document.readyState === "complete") revealAfterPageReady();
+        else window.addEventListener("load", revealAfterPageReady, { once: true });
+        /* play once the page has loaded */
         if (document.readyState === "complete") setTimeout(playIntroSound, 400);
         else window.addEventListener("load", function () { setTimeout(playIntroSound, 400); });
     }
