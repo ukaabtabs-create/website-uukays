@@ -220,3 +220,20 @@ test("gallery navigation, full-frame images and focus restoration", async ({ pag
   const fit = await first.locator("img").evaluate((img) => getComputedStyle(img).objectFit);
   expect(fit).toBe("contain");
 });
+
+test("reduced-motion preference is respected across every page", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const path of pages) {
+    await page.goto(path);
+    const motion = await page.evaluate(() => ({
+      scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
+      skipLinkTransition: getComputedStyle(document.querySelector(".skip-link")).transitionDuration
+    }));
+    expect(motion.scrollBehavior, "Smooth scrolling should be disabled on " + path).toBe("auto");
+    const durations = motion.skipLinkTransition.split(",").map((value) => {
+      const duration = value.trim();
+      return duration.endsWith("ms") ? parseFloat(duration) / 1000 : parseFloat(duration);
+    });
+    expect(Math.max(...durations), "Skip-link transition should be minimized on " + path).toBeLessThanOrEqual(0.00002);
+  }
+});

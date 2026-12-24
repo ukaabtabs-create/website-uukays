@@ -18,6 +18,7 @@
     .skip-link{position:fixed;z-index:10;top:12px;left:12px;transform:translateY(-160%);background:var(--accent);color:#111;padding:12px 18px;border:0}.skip-link:focus{transform:translateY(0);outline:3px solid var(--paper);outline-offset:3px}
     a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border:1px solid var(--accent);color:var(--paper);text-decoration:none;font-size:13px;font-weight:650;letter-spacing:.04em}
     a.primary{background:var(--accent);color:#111}a:focus-visible{outline:2px solid var(--paper);outline-offset:4px}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
   </style>
 </head>
 <body>
