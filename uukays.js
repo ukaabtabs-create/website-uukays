@@ -124,6 +124,12 @@
         if (clockDateFmt) {
             try { date = clockDateFmt.format(now); } catch (err) {}
         }
+        if (!date) {
+            // Keep the date visible when Intl or the Jakarta timezone is unavailable.
+            var days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+            var months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            date = days[wib.getUTCDay()] + ", " + wib.getUTCDate() + " " + months[wib.getUTCMonth()] + " " + wib.getUTCFullYear();
+        }
         return { h: h, m: m, s: s, date: date };
     }
 
