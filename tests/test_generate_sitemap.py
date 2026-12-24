@@ -90,8 +90,9 @@ class GenerateSitemapTests(unittest.TestCase):
             (output / "robots.txt").read_text(encoding="utf-8"),
         )
         self.assertFalse((self.root / "sitemap.xml").exists())
-        self.assertNotIn(
-            "Sitemap:",
+        # The source robots.txt is intentionally left untouched.
+        self.assertIn(
+            "Sitemap: https://old.example/sitemap.xml",
             (self.root / "robots.txt").read_text(encoding="utf-8"),
         )
 
