@@ -24,8 +24,10 @@
             ? window.performance.now() : Date.now() - clockOrigin;
     }
     var nativeRequestFrame = window.requestAnimationFrame;
-    var requestFrame = typeof nativeRequestFrame === "function"
-        ? function (callback) { return nativeRequestFrame.call(window, callback); }
+    /* Use the same clock for frame callbacks and animation start times, even
+       when a browser exposes RAF but not Performance.now(). */
+    var requestFrame = typeof nativeRequestFrame === "function" && typeof window.cancelAnimationFrame === "function"
+        ? function (callback) { return nativeRequestFrame.call(window, function () { callback(animationClockNow()); }); }
         : function (callback) { return setTimeout(function () { callback(animationClockNow()); }, 16); };
 
     function cancelFrame(id) {
