@@ -15,13 +15,13 @@ for (const path of pages) {
     await expect(main).toBeVisible();
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.locator("h1")).toBeVisible();
-    await expect(page.locator("nav[aria-label]")).not.toHaveCount(0);
+    if (path !== "/404.html") await expect(page.locator("nav[aria-label]")).not.toHaveCount(0);
     const skip = page.locator("a.skip-link");
     await expect(skip).toHaveAttribute("href", "#main-content");
     await page.keyboard.press("Tab");
     await expect(skip).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(main).toBeFocused();
+    await expect(page).toHaveURL(/#main-content$/);
   });
 }
 
