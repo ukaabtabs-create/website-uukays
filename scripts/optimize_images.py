@@ -20,6 +20,14 @@ SOURCE_IMAGES = (
     "foto_sholat_bersama.jpg",
     "uu7.jpg",
     "voli_ukasyah.jpg",
+    # Additional gallery photos: generate WebP derivatives during the Pages build.
+    "IMG_20260304_220723 (1)(3).jpg",
+    "uu1.jpeg",
+    "uu2.jpg",
+    "uu3.jpg",
+    "uu4.jpg",
+    "uu5.jpg",
+    "uu6.jpg",
 )
 
 
