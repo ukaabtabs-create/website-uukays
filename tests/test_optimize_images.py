@@ -11,6 +11,13 @@ from optimize_images import MAX_EDGE, optimize_images
 
 
 class OptimizeImagesTests(unittest.TestCase):
+    def test_large_gallery_photos_are_in_the_optimization_pipeline(self) -> None:
+        expected = {
+            "IMG_20260304_220723 (1)(3).jpg",
+            "uu1.jpeg", "uu2.jpg", "uu3.jpg", "uu4.jpg", "uu5.jpg", "uu6.jpg",
+        }
+        self.assertTrue(expected.issubset(set(__import__("optimize_images").SOURCE_IMAGES)))
+
     def test_converts_referenced_image_and_updates_html(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
