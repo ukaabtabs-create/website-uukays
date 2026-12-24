@@ -314,3 +314,16 @@ test("gallery navigation, full-frame images and focus restoration", async ({ pag
   const fit = await first.locator("img").evaluate((img) => getComputedStyle(img).objectFit);
   expect(fit).toBe("contain");
 });
+
+test("animation clock remains consistent without performance.now", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window.performance, "now", { value: undefined, configurable: true });
+    const nativeFrame = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (callback) => nativeFrame(() => callback(-1000000));
+  });
+  await page.goto("/");
+  const hero = page.locator(".home-page-title");
+  await expect(hero).toBeVisible();
+  await expect(hero).toHaveClass(/is-scrambling/, { timeout: 5000 });
+  await expect(hero).not.toHaveClass(/is-scrambling/, { timeout: 6000 });
+});
