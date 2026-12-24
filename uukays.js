@@ -106,16 +106,20 @@
 
     function clockNow() {
         var now = new Date();
-        var h = pad2(now.getHours());
-        var m = pad2(now.getMinutes());
-        var s = pad2(now.getSeconds());
+        // WIB is UTC+7 year-round, independent of the visitor's timezone.
+        var wib = new Date(now.getTime() + 7 * 60 * 60 * 1000);
+        var h = pad2(wib.getUTCHours());
+        var m = pad2(wib.getUTCMinutes());
+        var s = pad2(wib.getUTCSeconds());
         var date = "";
-        if (clockTimeFmt) {
-            var bag = {};
-            clockTimeFmt.formatToParts(now).forEach(function (p) { bag[p.type] = p.value; });
-            h = bag.hour || h;
-            m = bag.minute || m;
-            s = bag.second || s;
+        if (clockTimeFmt && typeof clockTimeFmt.formatToParts === "function") {
+            try {
+                var bag = {};
+                clockTimeFmt.formatToParts(now).forEach(function (p) { bag[p.type] = p.value; });
+                h = bag.hour || h;
+                m = bag.minute || m;
+                s = bag.second || s;
+            } catch (err) {}
         }
         if (clockDateFmt) {
             try { date = clockDateFmt.format(now); } catch (err) {}

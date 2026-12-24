@@ -81,6 +81,27 @@ test.describe("UKAABTABS static page smoke tests", () => {
     expect(errors).toEqual([]);
   });
 
+  test("WIB clock works without Intl formatToParts", async ({ browser }) => {
+    const context = await browser.newContext({ timezoneId: "UTC" });
+    const page = await context.newPage();
+    try {
+      await page.addInitScript(() => {
+        Intl.DateTimeFormat.prototype.formatToParts = undefined;
+      });
+      await page.goto("/");
+      await expect(page.locator(".hero-clock .hc-h")).toHaveText(/^(0[0-9]|1[0-9]|2[0-3])$/);
+      const actual = await page.locator(".hero-clock .hc-h").textContent();
+      const expected = await page.evaluate(() => {
+        const now = new Date(Date.now() + 7 * 60 * 60 * 1000);
+        return String(now.getUTCHours()).padStart(2, "0");
+      });
+      expect(actual).toBe(expected);
+      await expect(page.locator(".hero-clock .hc-date")).not.toBeEmpty();
+    } finally {
+      await context.close();
+    }
+  });
+
   test("theme toggle switches between light and dark", async ({ page }) => {
     await page.goto("/");
     const toggle = page.locator(".theme-toggle");
