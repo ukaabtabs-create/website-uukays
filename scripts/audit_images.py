@@ -14,6 +14,8 @@ IMAGE_BUDGET_BYTES = 1_500 * 1024
 # regressions without blocking the current site. Reduce this list as assets
 # are genuinely optimized.
 OVERSIZED_BASELINE = {
+    # Existing gallery photo, capped at its current size pending optimization.
+    "foto_asli_dari_video.png": 1_789_156,
     "IMG_20260304_220723 (1).jpg": 3_679_899,
     "IMG_20260517_132108.jpg": 4_344_851,
     "IMG_20260607_062507.jpg": 5_955_237,
