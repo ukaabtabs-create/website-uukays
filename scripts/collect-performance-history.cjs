@@ -23,6 +23,10 @@ function isSafeRunId(value) {
   return /^[1-9][0-9]*$/.test(String(value));
 }
 
+function isSafeArtifactSize(value) {
+  return Number.isSafeInteger(value) && value > 0 && value <= 10 * 1024 * 1024;
+}
+
 function isSafeArchiveEntry(entry) {
   return typeof entry === "string" &&
     entry.length > 0 &&
@@ -70,7 +74,7 @@ async function main() {
       const artifact = (artifactData.artifacts || [])
         .filter(item => !item.expired && item.name && item.name.startsWith("performance-history-"))
         .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
-      if (!artifact || !isSafeRunId(artifact.id)) continue;
+      if (!artifact || !isSafeRunId(artifact.id)) continue;\n      if (!isSafeArtifactSize(artifact.size_in_bytes)) {\n        process.stderr.write("Skipping run " + run.id + ": artifact size is missing or exceeds 10 MiB\\n");\n        continue;\n      }
 
       const downloadResponse = await fetch(root + "/actions/artifacts/" + artifact.id + "/zip", { headers });
       if (!downloadResponse.ok) {
@@ -78,7 +82,7 @@ async function main() {
         continue;
       }
       const archivePath = path.join(tempDir, String(run.id) + ".zip");
-      fs.writeFileSync(archivePath, Buffer.from(await downloadResponse.arrayBuffer()));
+      const archive = Buffer.from(await downloadResponse.arrayBuffer());\n      if (archive.length > 10 * 1024 * 1024) {\n        process.stderr.write("Skipping run " + run.id + ": downloaded artifact exceeds 10 MiB\\n");\n        continue;\n      }\n      fs.writeFileSync(archivePath, archive);
       const entries = execFileSync("unzip", ["-Z1", archivePath], { encoding: "utf8" })
         .split(/\r?\n/)
         .filter(Boolean);
@@ -101,7 +105,7 @@ async function main() {
   console.log("Collected " + collected + " prior comparable Chromium measurement(s).");
 }
 
-module.exports = { isValidMeasurement, isSafeRunId, isSafeArchiveEntry };
+module.exports = { isValidMeasurement, isSafeRunId, isSafeArtifactSize, isSafeArchiveEntry };
 
 if (require.main === module) main().catch(error => {
   console.error(error.message);
