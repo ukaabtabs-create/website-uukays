@@ -77,6 +77,7 @@ test.describe("UKAABTABS static page smoke tests", () => {
     const before = await page.locator("html").getAttribute("data-theme");
     await toggle.click();
     await expect(page.locator("html")).not.toHaveAttribute("data-theme", before || "");
+    await expect(page.locator(".hero-clock .hc-date")).not.toBeEmpty();
     expect(errors).toEqual([]);
   });
 
