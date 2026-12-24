@@ -33,3 +33,12 @@
   .navbar .language-switch { top: 52px !important; }
 }
 @media print { .navbar .language-switch { display: none !important; } }
+
+/* Desktop: place both controls directly below Contact. */
+@media screen and (min-width: 801px) {
+  .navbar .language-switch, .theme-toggle {
+    right: var(--controls-right, 24px) !important;
+  }
+  .theme-toggle { top: var(--controls-top, 80px) !important; }
+  .navbar .language-switch { top: calc(var(--controls-top, 80px) + 44px) !important; }
+}
