@@ -1,0 +1,82 @@
+#!/usr/bin/env node
+"use strict";
+
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { execFileSync } = require("node:child_process");
+
+async function main() {
+  const token = process.env.GITHUB_TOKEN;
+  const repository = process.env.GITHUB_REPOSITORY;
+  const apiBase = process.env.GITHUB_API_URL || "https://api.github.com";
+  const currentRun = String(process.env.GITHUB_RUN_ID || "");
+  const outputDir = process.env.PERFORMANCE_HISTORY_DIR || "performance-history/history";
+  if (!token || !repository || !currentRun) {
+    throw new Error("GITHUB_TOKEN, GITHUB_REPOSITORY, and GITHUB_RUN_ID are required");
+  }
+
+  const headers = {
+    Authorization: "Bearer " + token,
+    Accept: "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28"
+  };
+  async function getJson(url) {
+    const response = await fetch(url, { headers });
+    if (!response.ok) throw new Error("GitHub API request failed (" + response.status + "): " + url);
+    return response.json();
+  }
+
+  const [owner, repo] = repository.split("/");
+  if (!owner || !repo || repository.split("/").length !== 2) {
+    throw new Error("GITHUB_REPOSITORY must use owner/repository format");
+  }
+  const root = apiBase.replace(/\/$/, "") + "/repos/" + owner + "/" + repo;
+  const workflowUrl = root + "/actions/workflows/performance.yml/runs?branch=main&event=push&status=success&per_page=20";
+  const runs = await getJson(workflowUrl);
+  fs.mkdirSync(outputDir, { recursive: true });
+
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "performance-artifacts-"));
+  let collected = 0;
+  try {
+    for (const run of (runs.workflow_runs || [])) {
+      if (String(run.id) === currentRun) continue;
+      const artifactData = await getJson(root + "/actions/runs/" + run.id + "/artifacts?per_page=100");
+      const artifact = (artifactData.artifacts || [])
+        .filter(item => !item.expired && item.name && item.name.startsWith("performance-history-"))
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
+      if (!artifact) continue;
+
+      const downloadResponse = await fetch(root + "/actions/artifacts/" + artifact.id + "/zip", { headers });
+      if (!downloadResponse.ok) {
+        process.stderr.write("Skipping run " + run.id + ": artifact download returned " + downloadResponse.status + "\\n");
+        continue;
+      }
+      const archivePath = path.join(tempDir, String(run.id) + ".zip");
+      fs.writeFileSync(archivePath, Buffer.from(await downloadResponse.arrayBuffer()));
+      const entries = execFileSync("unzip", ["-Z1", archivePath], { encoding: "utf8" })
+        .split(/\\r?\\n/)
+        .filter(Boolean);
+      const measurementEntry = entries.find(entry => path.posix.basename(entry) === "homepage-resource-budget.json");
+      if (!measurementEntry || measurementEntry.startsWith("/") || measurementEntry.split("/").includes("..")) continue;
+
+      const raw = execFileSync("unzip", ["-p", archivePath, measurementEntry], { encoding: "utf8", maxBuffer: 5 * 1024 * 1024 });
+      const sample = JSON.parse(raw);
+      if (sample.browser !== "chromium" || !Number.isFinite(sample.requests) || !Number.isFinite(sample.encodedBytes) || !sample.measuredAt) {
+        process.stderr.write("Skipping run " + run.id + ": incompatible or invalid measurement\\n");
+        continue;
+      }
+      const destination = path.join(outputDir, String(run.id) + ".json");
+      fs.writeFileSync(destination, JSON.stringify(sample, null, 2) + "\\n");
+      collected += 1;
+    }
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
+  console.log("Collected " + collected + " prior comparable Chromium measurement(s).");
+}
+
+main().catch(error => {
+  console.error(error.message);
+  process.exitCode = 1;
+});
