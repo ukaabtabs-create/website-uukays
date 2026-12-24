@@ -56,3 +56,27 @@ The report includes sample count and min/median/max for request count and encode
 ## Analyzer regression tests
 
 Stage 12.65 adds dependency-free Node.js tests for the baseline analyzer. CI verifies that one or two samples remain marked `insufficient-samples`, three samples produce min/median/max statistics, mixed-browser data is rejected, and missing numeric metrics fail validation. These tests validate the analysis rules; they do not manufacture additional measurement samples or automatically calibrate the budget.
+
+
+## Historical trend report
+
+Generate a chronological Markdown report from downloaded measurement JSON files:
+
+```sh
+node scripts/performance-trend-report.cjs run-1.json run-2.json run-3.json
+```
+
+The report lists each sample's timestamp, request count, encoded bytes, browser, and source filename. Fewer than three samples remain explicitly provisional; three or more are only reviewable and still require manual comparability and outlier review. Mixed-browser inputs are rejected. This report is descriptive only and never changes configured thresholds.
+
+## Automated per-run history artifacts
+
+The performance workflow now copies the measurement JSON into a dedicated `performance-history-<run number>` artifact and generates a Markdown trend report for that run. Each artifact is retained for 30 days using the standard GitHub Actions artifact service; no external storage service or paid integration is added.
+
+The artifact is uploaded even when the workflow reaches the history step after a test failure, but it is skipped when no measurement JSON exists. Download artifacts from separate comparable Chromium runs to build a multi-run report with:
+
+```sh
+node scripts/performance-trend-report.cjs run-1.json run-2.json run-3.json
+```
+
+Each automated artifact contains only that run's measurement, so its report remains provisional. The 30-day retention is temporary history, not permanent archival; download and preserve samples separately if they are needed beyond the retention window. This automation does not combine runs, create synthetic samples, change thresholds, or calibrate the budget.
+
