@@ -970,7 +970,7 @@
         function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
         function lerp(a, b, t) { return a + (b - a) * t; }
         function $all(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
-        var raf = window.requestAnimationFrame.bind(window);
+        var raf = requestFrame;
 
         /* ---- 1. Hero title: split into letters (entrance + hover) ---- */
         var heroTitleEl = document.querySelector(".home-page-title");
@@ -1382,7 +1382,7 @@
         if (reduceMotion) return;
         var GLYPHS = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#$%&*+/<>=?";
         var NAME_RE = /ukasyah\s*['\u2019]?\s*abdurrohman/i;
-        var raf = window.requestAnimationFrame.bind(window);
+        var raf = requestFrame;
         var fine = safeMatchMedia("(hover: hover) and (pointer: fine)").matches;
 
         function textNodes(el) {
