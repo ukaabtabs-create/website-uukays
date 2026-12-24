@@ -5,12 +5,16 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 import re
 import shutil
+import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "_site"
+SITE_URL = "https://ukaabtabs-create.github.io/website-uukays"
 EXTENSIONS = {".html", ".css", ".js", ".jpg", ".jpeg", ".png", ".webp", ".mp3"}
 SPECIAL = {"robots.txt", "sitemap.xml"}
 CSS_URL = re.compile(r"url\(\s*(['\"]?)(.*?)\1\s*\)", re.I)
+
 
 class References(HTMLParser):
     def __init__(self):
@@ -21,6 +25,7 @@ class References(HTMLParser):
         for key, value in attrs:
             if key in {"src", "href", "poster"} and value:
                 self.urls.append(value)
+
 
 def main():
     if OUT.exists():
@@ -37,9 +42,22 @@ def main():
         target = OUT / source.relative_to(ROOT)
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, target)
-    for required in ("index.html", "404.html"):
+
+    # Generate SEO files in the deploy artifact, not in the checked-out source tree.
+    subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts" / "generate_sitemap.py"),
+            SITE_URL,
+            "--output-dir",
+            str(OUT),
+        ],
+        check=True,
+    )
+
+    for required in ("index.html", "404.html", "robots.txt", "sitemap.xml"):
         if not (OUT / required).is_file():
-            raise SystemExit(f"Missing required page: {required}")
+            raise SystemExit(f"Missing required public artifact file: {required}")
     errors = []
     for page in sorted(OUT.rglob("*")):
         if page.suffix.lower() == ".html":
@@ -63,7 +81,8 @@ def main():
                 errors.append(f"{page.relative_to(OUT)}: {url}")
     if errors:
         raise SystemExit("Missing or unsafe public references:\n" + "\n".join(errors))
-    print(f"Public artifact verified: {len(sources)} files")
+    print(f"Public artifact verified: {len(sources) + 2} files")
+
 
 if __name__ == "__main__":
     main()
