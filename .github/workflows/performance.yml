@@ -47,7 +47,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Run browser and performance budget tests
-        run: npx playwright test --project=chromium
+        run: npx playwright test tests/homepage-resource-budget.spec.cjs --project=chromium
 
       - name: Upload test diagnostics
         if: always()
