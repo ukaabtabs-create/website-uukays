@@ -1,6 +1,12 @@
 /* UKAABTABS® — Stage 4 motion system */
 (() => {
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const matches = query => typeof window.matchMedia === 'function' && window.matchMedia(query).matches;
+  const requestFrame = typeof window.requestAnimationFrame === 'function'
+    ? callback => window.requestAnimationFrame(callback)
+    : callback => window.setTimeout(callback, 16);
+  const cancelFrame = id => typeof window.cancelAnimationFrame === 'function'
+    ? window.cancelAnimationFrame(id) : window.clearTimeout(id);
+  const reduceMotion = matches('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
   root.classList.add('motion-ready');
 
@@ -33,11 +39,11 @@
 
   // Subtle hero parallax on pointer-capable devices only.
   const hero = document.querySelector('.upper-page .hero-bg');
-  if (hero && !window.matchMedia('(pointer: coarse)').matches && !reduceMotion) {
+  if (hero && !matches('(pointer: coarse)') && !reduceMotion) {
     let frame = 0;
     window.addEventListener('pointermove', event => {
-      if (frame) cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
+      if (frame) cancelFrame(frame);
+      frame = requestFrame(() => {
         const x = (event.clientX / window.innerWidth - 0.5) * 5;
         const y = (event.clientY / window.innerHeight - 0.5) * 5;
         hero.style.setProperty('--hero-shift-x', `${x}px`);
@@ -55,7 +61,7 @@
       nav.setAttribute('aria-hidden', String(!expanded && window.innerWidth <= 900));
     };
     syncMenu();
-    toggle.addEventListener('click', () => requestAnimationFrame(syncMenu));
+    toggle.addEventListener('click', () => requestFrame(syncMenu));
     window.addEventListener('resize', syncMenu, { passive: true });
   }
 })();
