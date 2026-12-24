@@ -24,3 +24,9 @@ These are initial CI guardrails, not measured production baselines, user-experie
 5. Update the config and this table together, explain the evidence in the commit or pull request, and verify the workflow after the change.
 
 Until repeatable CI measurements are available, keep the current values marked provisional. A passing test means only that the measured run stayed under these configured limits; it does not establish a complete Core Web Vitals or real-user performance baseline.
+
+## Measurement evidence
+
+Each successful Playwright run now writes `homepage-resource-budget.json` under its test output directory. The report includes the timestamp, browser project, configured limits, same-origin entry count, encoded byte total, and per-resource measurements. The workflow uploads the `test-results/` directory as the `performance-test-diagnostics` artifact.
+
+The CI run for the preceding stage passed its single Chromium budget test, but its logs showed that no `test-results/` files were produced and therefore no artifact was uploaded. That run proves the test executed successfully; it does not provide a retained numeric baseline. Treat the first run that uploads this JSON report as the start of the measurement evidence. Repeat comparable runs before changing the provisional limits.
