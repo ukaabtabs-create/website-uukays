@@ -65,7 +65,7 @@ test.describe("UKAABTABS static page smoke tests", () => {
     await expect(page.locator(".karya-card:visible")).toHaveCount(1);
     await expect(page.locator(".s5-empty")).toBeHidden();
     await page.locator(".karya-filter[data-filter='all']").click();
-    await expect(page.locator(".karya-card:visible")).toHaveCount(3);
+    await expect(page.locator(".karya-card:visible")).toHaveCount(4);
     await expect(page.locator(".s5-empty")).toBeHidden();
   });
 
