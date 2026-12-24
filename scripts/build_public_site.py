@@ -27,8 +27,8 @@ def add_intrinsic_image_dimensions(page: Path, output_root: Path = OUT) -> int:
     """Add real local-image dimensions to built HTML to reserve layout space."""
     html = page.read_text(encoding="utf-8")
     added = 0
-    image_tag = re.compile(r"<img\\b[^>]*>", re.I)
-    attribute = re.compile(r"""\\b(src|width|height)\\s*=\\s*(["'])(.*?)\\2""", re.I)
+    image_tag = re.compile(r"<img\b[^>]*>", re.I)
+    attribute = re.compile(r"""\b(src|width|height)\s*=\s*(["'])(.*?)\2""", re.I)
 
     def update_tag(match):
         nonlocal added
