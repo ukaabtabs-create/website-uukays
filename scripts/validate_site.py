@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
+import re
 from urllib.parse import unquote, urlsplit
 from css_asset_audit import find_broken_css_assets
 
@@ -28,9 +29,19 @@ class PageParser(HTMLParser):
         self.preconnect_hosts: set[str] = set()
         self.preconnect_counts: Counter[str] = Counter()
         self.lazy_images_without_async_decode = 0
+        self.hero_background = ""
+        self.preloaded_images: set[str] = set()
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = dict(attrs)
+        if tag == "div" and "hero-bg" in (values.get("class") or "").split():
+            match = re.search(r"url\(\s*['\"]?([^'\")]+)", values.get("style") or "", re.I)
+            if match:
+                self.hero_background = unquote(match.group(1).strip())
+        if tag == "link" and "preload" in (values.get("rel") or "").lower().split() and (values.get("as") or "").lower() == "image":
+            image_path = unquote(urlsplit((values.get("href") or "").strip()).path)
+            if image_path:
+                self.preloaded_images.add(image_path)
         if tag == "main":
             self.main_count += 1
         if tag == "a" and "skip-link" in (values.get("class") or "").split():
@@ -106,6 +117,8 @@ for page in html_files:
         errors.append(f"{relative}: missing or empty <title>.")
     if not parser.description:
         errors.append(f"{relative}: missing or empty meta description.")
+    if parser.hero_background and parser.hero_background not in parser.preloaded_images:
+        errors.append(f"{relative}: hero background image must have a high-priority image preload: {parser.hero_background}.")
     if parser.missing_alt:
         errors.append(f"{relative}: {parser.missing_alt} image(s) missing alt attributes.")
     if parser.lazy_images_without_async_decode:
@@ -157,7 +170,7 @@ large_images = sorted(
 
 print(
     f"OK: checked {len(parsed_pages)} HTML pages; local links, fragments, "
-    "image alt attributes, language, titles, descriptions, and duplicate IDs passed."
+    "image alt attributes, hero preloads, language, titles, descriptions, and duplicate IDs passed."
 )
 if large_images:
     print(f"WARNING: {len(large_images)} image asset(s) exceed 1.5 MiB:")
