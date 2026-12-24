@@ -34,11 +34,15 @@
 }
 @media print { .navbar .language-switch { display: none !important; } }
 
-/* Desktop: place both controls directly below Contact. */
-@media screen and (min-width: 801px) {
+
+/* Stack below the header / Contact at every viewport width. */
+@media screen {
   .navbar .language-switch, .theme-toggle {
     right: var(--controls-right, 24px) !important;
   }
-  .theme-toggle { top: var(--controls-top, 80px) !important; }
-  .navbar .language-switch { top: calc(var(--controls-top, 80px) + 44px) !important; }
+  .theme-toggle { top: var(--controls-top, 72px) !important; }
+  .navbar .language-switch { top: calc(var(--controls-top, 72px) + 44px) !important; }
+}
+@media screen and (max-width: 600px) {
+  .navbar .language-switch { top: calc(var(--controls-top, 64px) + 42px) !important; }
 }
