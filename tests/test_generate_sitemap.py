@@ -73,6 +73,29 @@ class GenerateSitemapTests(unittest.TestCase):
             self.run_generator("https://site.example")
         self.assertFalse((self.root / "sitemap.xml").exists())
 
+    def test_writes_generated_files_to_build_output_directory(self) -> None:
+        output = self.root / "_site"
+        (output).mkdir()
+        (output / "robots.txt").write_text("User-agent: *\\nAllow: /\\n", encoding="utf-8")
+        base = "https://ukaabtabs-create.github.io/website-uukays"
+        with patch.object(
+            sys, "argv",
+            ["generate_sitemap.py", base, "--output-dir", str(output)],
+        ):
+            with contextlib.redirect_stdout(io.StringIO()):
+                generate_sitemap.main()
+        self.assertTrue((output / "sitemap.xml").is_file())
+        self.assertIn(
+            f"Sitemap: {base}/sitemap.xml",
+            (output / "robots.txt").read_text(encoding="utf-8"),
+        )
+        self.assertFalse((self.root / "sitemap.xml").exists())
+        # The source robots.txt is intentionally left untouched.
+        self.assertIn(
+            "Sitemap: https://old.example/sitemap.xml",
+            (self.root / "robots.txt").read_text(encoding="utf-8"),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

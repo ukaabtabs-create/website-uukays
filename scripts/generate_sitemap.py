@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate an XML sitemap after the production site URL is confirmed."""
+"""Generate an XML sitemap and matching robots.txt for the public site."""
 
 from __future__ import annotations
 
@@ -26,7 +26,13 @@ PAGES = (
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("site_url", help="Canonical production origin or project URL, e.g. https://example.com")
+    parser.add_argument("site_url", help="Canonical production origin or project URL")
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=ROOT,
+        help="Directory where sitemap.xml and robots.txt are written (default: repository root)",
+    )
     args = parser.parse_args()
 
     base = args.site_url.strip().rstrip("/")
@@ -40,6 +46,8 @@ def main() -> None:
     if missing:
         parser.error("Missing expected page(s): " + ", ".join(missing))
 
+    output_dir = args.output_dir.resolve()
+    output_dir.mkdir(parents=True, exist_ok=True)
     urls = "\n".join(
         f"  <url><loc>{escape(base + '/' + page)}</loc></url>" for page in PAGES
     )
@@ -49,14 +57,21 @@ def main() -> None:
         f"{urls}\n"
         "</urlset>\n"
     )
-    (ROOT / "sitemap.xml").write_text(sitemap, encoding="utf-8")
+    (output_dir / "sitemap.xml").write_text(sitemap, encoding="utf-8")
 
-    robots_path = ROOT / "robots.txt"
-    existing = robots_path.read_text(encoding="utf-8") if robots_path.exists() else "User-agent: *\nAllow: /\n"
+    source_robots = ROOT / "robots.txt"
+    output_robots = output_dir / "robots.txt"
+    existing = (
+        output_robots.read_text(encoding="utf-8")
+        if output_robots.exists()
+        else source_robots.read_text(encoding="utf-8")
+        if source_robots.exists()
+        else "User-agent: *\nAllow: /\n"
+    )
     lines = [line for line in existing.splitlines() if not line.lower().startswith("sitemap:")]
     lines.append(f"Sitemap: {base}/sitemap.xml")
-    robots_path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
-    print(f"Generated sitemap.xml with {len(PAGES)} pages.")
+    output_robots.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+    print(f"Generated sitemap.xml with {len(PAGES)} pages in {output_dir}.")
     print(f"Updated robots.txt for {base}.")
 
 
