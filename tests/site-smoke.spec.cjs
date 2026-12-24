@@ -122,6 +122,25 @@ test.describe("UKAABTABS static page smoke tests", () => {
     }
   });
 
+  test("intro audio retries on gesture after synchronous failure", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.__introAttempts = 0;
+      window.Audio = function () {
+        this.play = function () {
+          window.__introAttempts++;
+          if (window.__introAttempts === 1) throw new Error("Playback blocked");
+          return Promise.resolve();
+        };
+      };
+    });
+    await page.goto("/");
+    await expect.poll(() => page.evaluate(() => window.__introAttempts)).toBe(1);
+    expect(await page.evaluate(() => sessionStorage.getItem("uukays-intro"))).toBeNull();
+    await page.locator(".theme-toggle").click();
+    await expect.poll(() => page.evaluate(() => window.__introAttempts)).toBe(2);
+    await expect.poll(() => page.evaluate(() => sessionStorage.getItem("uukays-intro"))).toBe("1");
+  });
+
   test("theme toggle switches between light and dark", async ({ page }) => {
     await page.goto("/");
     const toggle = page.locator(".theme-toggle");
