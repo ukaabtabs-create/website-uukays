@@ -19,9 +19,25 @@
     }
     /* Keep animation timestamps on one clock even without the Performance API. */
     var clockOrigin = Date.now();
+    var lastAnimationTime = 0;
+    var animationClockOffset = null;
     function animationClockNow() {
-        return window.performance && typeof window.performance.now === "function"
-            ? window.performance.now() : Date.now() - clockOrigin;
+        var elapsed = Date.now() - clockOrigin;
+        var value = elapsed;
+        try {
+            if (window.performance && typeof window.performance.now === "function") {
+                value = window.performance.now();
+                if (!isFinite(value)) throw new Error("Invalid animation timestamp");
+                if (animationClockOffset !== null) value += animationClockOffset;
+                lastAnimationTime = Math.max(lastAnimationTime, value);
+                return lastAnimationTime;
+            }
+        } catch (err) {}
+        // Keep the fallback on the same timeline if the performance clock fails.
+        if (animationClockOffset === null) animationClockOffset = lastAnimationTime - elapsed;
+        value = elapsed + animationClockOffset;
+        lastAnimationTime = Math.max(lastAnimationTime, value);
+        return lastAnimationTime;
     }
     var nativeRequestFrame = window.requestAnimationFrame;
     /* Use the same clock for frame callbacks and animation start times, even
