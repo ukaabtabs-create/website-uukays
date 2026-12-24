@@ -80,3 +80,11 @@ node scripts/performance-trend-report.cjs run-1.json run-2.json run-3.json
 
 Each automated artifact contains only that run's measurement, so its report remains provisional. The 30-day retention is temporary history, not permanent archival; download and preserve samples separately if they are needed beyond the retention window. This automation does not combine runs, create synthetic samples, change thresholds, or calibrate the budget.
 
+## Cross-run history aggregation
+
+On pushes to `main`, the workflow now uses the read-only Actions API permission to inspect up to 20 recent successful `push` runs on `main`. It downloads unexpired artifacts whose names start with `performance-history-`, extracts only the measurement JSON, and accepts only valid Chromium samples with numeric request and encoded-byte metrics and a timestamp. The current run's sample is included separately when available.
+
+The trend report is regenerated from the collected comparable samples and remains descriptive: fewer than three samples are provisional, and three or more still require manual review. Pull-request runs do not query other runs; they report only their own measurement. Collection failures are non-blocking and leave the current run's measurement/report intact.
+
+This is a rolling collection of up to 20 recent successful main-branch runs whose artifacts have not expired (30-day retention). It is not permanent storage, and expired/missing artifacts are skipped. No third-party service is used, and the workflow does not change thresholds or automatically calibrate the budget.
+
