@@ -29,7 +29,7 @@ Until repeatable CI measurements are available, keep the current values marked p
 
 Each successful Playwright run now writes `homepage-resource-budget.json` under its test output directory. The report includes the timestamp, browser project, configured limits, same-origin entry count, encoded byte total, and per-resource measurements. The workflow uploads the `test-results/` directory as the `performance-test-diagnostics` artifact.
 
-The CI run for the preceding stage passed its single Chromium budget test, but its logs showed that no `test-results/` files were produced and therefore no artifact was uploaded. That run proves the test executed successfully; it does not provide a retained numeric baseline. Treat the first run that uploads this JSON report as the start of the measurement evidence. Repeat comparable runs before changing the provisional limits.
+An earlier run did not produce a retained report. Stage 12.63 corrected that by writing the JSON file explicitly; the successful PR #52 run (51508740991) uploaded the diagnostics artifact and supplied the first retained sample below. Repeat comparable runs before changing the provisional limits.
 
 ## First retained CI sample
 
@@ -51,3 +51,8 @@ node scripts/analyze-performance-baseline.cjs run-1.json run-2.json run-3.json
 ```
 
 The report includes sample count and min/median/max for request count and encoded bytes. It refuses to combine different browser projects. Fewer than three samples are explicitly marked `insufficient-samples`; three or more are marked `reviewable`, not automatically calibrated. Review comparability and outliers manually before changing thresholds.
+
+
+## Analyzer regression tests
+
+Stage 12.65 adds dependency-free Node.js tests for the baseline analyzer. CI verifies that one or two samples remain marked `insufficient-samples`, three samples produce min/median/max statistics, mixed-browser data is rejected, and missing numeric metrics fail validation. These tests validate the analysis rules; they do not manufacture additional measurement samples or automatically calibrate the budget.
