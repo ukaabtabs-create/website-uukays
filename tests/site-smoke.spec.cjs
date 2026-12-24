@@ -102,6 +102,26 @@ test.describe("UKAABTABS static page smoke tests", () => {
     }
   });
 
+  test("WIB date remains visible when Intl formatting is unavailable", async ({ browser }) => {
+    const context = await browser.newContext({ timezoneId: "UTC" });
+    const page = await context.newPage();
+    try {
+      await page.addInitScript(() => { window.Intl = undefined; });
+      await page.goto("/");
+      const date = page.locator(".hero-clock .hc-date");
+      await expect(date).toHaveText(/^(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday), \\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) \\d{4}$/);
+      const expected = await page.evaluate(() => {
+        const wib = new Date(Date.now() + 7 * 60 * 60 * 1000);
+        const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        return days[wib.getUTCDay()] + ", " + wib.getUTCDate() + " " + months[wib.getUTCMonth()] + " " + wib.getUTCFullYear();
+      });
+      await expect(date).toHaveText(expected);
+    } finally {
+      await context.close();
+    }
+  });
+
   test("theme toggle switches between light and dark", async ({ page }) => {
     await page.goto("/");
     const toggle = page.locator(".theme-toggle");
