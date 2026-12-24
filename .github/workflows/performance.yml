@@ -74,18 +74,31 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
 
-      - name: Prepare per-run performance history
+      - name: Prepare cross-run performance history
         if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
         run: |
           set -eu
-          mkdir -p performance-history
+          mkdir -p performance-history/history
           measurement="$(find test-results -type f -name 'homepage-resource-budget.json' -print -quit 2>/dev/null || true)"
-          if [ -z "$measurement" ]; then
+          if [ -n "$measurement" ]; then
+            cp "$measurement" performance-history/homepage-resource-budget.json
+          fi
+
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            node scripts/collect-performance-history.cjs || echo "::warning::Could not collect prior run artifacts; retaining this run's measurement only."
+          fi
+
+          mapfile -d '' samples < <(find performance-history -type f -name '*.json' -print0)
+          if [ "${#samples[@]}" -eq 0 ]; then
             echo "No measurement JSON was produced; skipping history report."
             exit 0
           fi
-          cp "$measurement" performance-history/homepage-resource-budget.json
-          node scripts/performance-trend-report.cjs performance-history/homepage-resource-budget.json > performance-history/trend-report.md
+          node scripts/performance-trend-report.cjs "${samples[@]}" > performance-history/trend-report.md
 
       - name: Upload retained performance history
         if: always()
