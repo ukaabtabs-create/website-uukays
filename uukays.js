@@ -654,21 +654,37 @@
         btn.addEventListener("click", function (e) {
             e.preventDefault();
             var url = window.location.href;
-            function done() {
-                var original = btn.innerHTML;
-                btn.innerHTML = "&#10003;";
-                btn.setAttribute("aria-label", "Tersalin");
-                setTimeout(function () { btn.innerHTML = original; }, 1600);
+            var original = btn.innerHTML;
+            var originalLabel = btn.getAttribute("aria-label");
+            var resetTimer;
+            function feedback(success) {
+                clearTimeout(resetTimer);
+                btn.innerHTML = success ? "&#10003;" : "!";
+                btn.setAttribute("aria-label", success ? "Link copied" : "Could not copy link");
+                resetTimer = setTimeout(function () {
+                    btn.innerHTML = original;
+                    if (originalLabel === null) btn.removeAttribute("aria-label");
+                    else btn.setAttribute("aria-label", originalLabel);
+                }, 1600);
+            }
+            function fallbackCopy() {
+                var tmp = document.createElement("textarea");
+                tmp.value = url;
+                tmp.setAttribute("readonly", "");
+                tmp.style.position = "fixed";
+                tmp.style.opacity = "0";
+                document.body.appendChild(tmp);
+                tmp.select();
+                var copied = false;
+                try { copied = document.execCommand("copy"); } catch (err) {}
+                document.body.removeChild(tmp);
+                btn.focus();
+                feedback(copied);
             }
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(url).then(done).catch(done);
+                navigator.clipboard.writeText(url).then(function () { feedback(true); }).catch(fallbackCopy);
             } else {
-                var tmp = document.createElement("textarea");
-                tmp.value = url; document.body.appendChild(tmp);
-                tmp.select();
-                try { document.execCommand("copy"); } catch (err) {}
-                document.body.removeChild(tmp);
-                done();
+                fallbackCopy();
             }
         });
     });
@@ -684,6 +700,12 @@
             var status = form.querySelector(".form-status");
             if (!name || !message) {
                 if (status) status.textContent = "Please enter your name and message first.";
+                return;
+            }
+            var emailField = form.querySelector('[name="email"]');
+            if (email && !emailField.validity.valid) {
+                if (status) status.textContent = "Please enter a valid email address or leave it blank.";
+                emailField.focus();
                 return;
             }
             var subject = encodeURIComponent("Message from " + name + " — Ukasyah's Website");
