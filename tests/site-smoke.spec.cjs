@@ -47,6 +47,22 @@ test.describe("UKAABTABS static page smoke tests", () => {
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
   });
 
+  test("runtime remains usable when matchMedia and requestAnimationFrame are unavailable", async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.addInitScript(() => {
+      window.matchMedia = undefined;
+      window.requestAnimationFrame = undefined;
+    });
+    await page.goto("/");
+    await expect(page.locator(".theme-toggle")).toBeVisible();
+    const initialTheme = await page.locator("html").getAttribute("data-theme");
+    expect(["light", "dark"]).toContain(initialTheme);
+    await page.locator(".theme-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", initialTheme === "dark" ? "light" : "dark");
+    expect(errors).toEqual([]);
+  });
+
   test("theme toggle switches between light and dark", async ({ page }) => {
     await page.goto("/");
     const toggle = page.locator(".theme-toggle");
