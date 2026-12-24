@@ -26,7 +26,7 @@ jobs:
           set -euo pipefail
           mkdir -p _site
           # Publish only the static files used by the website, not repository tooling.
-          find . -maxdepth 1 -type f \\( -name '*.html' -o -name '*.css' -o -name '*.js' -o -name '*.jpg' -o -name '*.jpeg' -o -name '*.png' -o -name '*.webp' -o -name '*.mp3' -o -name 'robots.txt' -o -name 'sitemap.xml' \\) -exec cp -t _site -- {} +
+          find . -maxdepth 1 -type f \( -name '*.html' -o -name '*.css' -o -name '*.js' -o -name '*.jpg' -o -name '*.jpeg' -o -name '*.png' -o -name '*.webp' -o -name '*.mp3' -o -name 'robots.txt' -o -name 'sitemap.xml' \) -exec cp -t _site -- {} +
           if [ -d assets/optimized ]; then
             mkdir -p _site/assets/optimized
             find assets/optimized -type f -name '*.webp' -exec cp --parents -t _site -- {} +
