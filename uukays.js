@@ -5,14 +5,41 @@
     "use strict";
 
     var body = document.body;
-    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* Older browsers may not expose matchMedia or requestAnimationFrame. */
+    function safeMatchMedia(query) {
+        if (typeof window.matchMedia === "function") return window.matchMedia(query);
+        return {
+            matches: false,
+            addEventListener: function () {},
+            removeEventListener: function () {},
+            addListener: function () {},
+            removeListener: function () {}
+        };
+    }
+    /* Keep animation timestamps on one clock even without the Performance API. */
+    var clockOrigin = Date.now();
+    function animationClockNow() {
+        return window.performance && typeof window.performance.now === "function"
+            ? window.performance.now() : Date.now() - clockOrigin;
+    }
+    var nativeRequestFrame = window.requestAnimationFrame;
+    var requestFrame = typeof nativeRequestFrame === "function"
+        ? function (callback) { return nativeRequestFrame.call(window, callback); }
+        : function (callback) { return setTimeout(function () { callback(animationClockNow()); }, 16); };
+
+    function cancelFrame(id) {
+        if (typeof window.cancelAnimationFrame === "function") window.cancelAnimationFrame(id);
+        else clearTimeout(id);
+    }
+    var reduceMotion = safeMatchMedia("(prefers-reduced-motion: reduce)").matches;
     var saveData = !!(navigator.connection && navigator.connection.saveData);
     var lowPower = saveData || (navigator.deviceMemory && navigator.deviceMemory <= 2);
 
     /* ---------- Theme manager: light / dark ---------- */
     var THEME_KEY = "uukays-theme";
     var root = document.documentElement;
-    var themeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    var themeQuery = safeMatchMedia("(prefers-color-scheme: dark)");
 
     function readStoredTheme() {
         try { return localStorage.getItem(THEME_KEY); } catch (err) { return null; }
@@ -79,16 +106,20 @@
 
     function clockNow() {
         var now = new Date();
-        var h = pad2(now.getHours());
-        var m = pad2(now.getMinutes());
-        var s = pad2(now.getSeconds());
+        // WIB is UTC+7 year-round, independent of the visitor's timezone.
+        var wib = new Date(now.getTime() + 7 * 60 * 60 * 1000);
+        var h = pad2(wib.getUTCHours());
+        var m = pad2(wib.getUTCMinutes());
+        var s = pad2(wib.getUTCSeconds());
         var date = "";
-        if (clockTimeFmt) {
-            var bag = {};
-            clockTimeFmt.formatToParts(now).forEach(function (p) { bag[p.type] = p.value; });
-            h = bag.hour || h;
-            m = bag.minute || m;
-            s = bag.second || s;
+        if (clockTimeFmt && typeof clockTimeFmt.formatToParts === "function") {
+            try {
+                var bag = {};
+                clockTimeFmt.formatToParts(now).forEach(function (p) { bag[p.type] = p.value; });
+                h = bag.hour || h;
+                m = bag.minute || m;
+                s = bag.second || s;
+            } catch (err) {}
         }
         if (clockDateFmt) {
             try { date = clockDateFmt.format(now); } catch (err) {}
@@ -200,13 +231,13 @@
             if (!preStart) preStart = now;
             var p = Math.min((now - preStart) / PRE_DURATION, 1);
             setCount(Math.floor((1 - Math.pow(1 - p, 3)) * 99));
-            if (p < 1) window.requestAnimationFrame(preTick);
+            if (p < 1) requestFrame(preTick);
             else finishPreloader();
         };
         if (reduceMotion) {
             setTimeout(finishPreloader, 150);
         } else {
-            window.requestAnimationFrame(preTick);
+            requestFrame(preTick);
             setTimeout(finishPreloader, 1600);
         }
     } else {
@@ -235,7 +266,7 @@
         ticking = false;
     }
     window.addEventListener("scroll", function () {
-        if (!ticking) { window.requestAnimationFrame(onScroll); ticking = true; }
+        if (!ticking) { requestFrame(onScroll); ticking = true; }
     }, { passive: true });
 
     /* ---------- Enllax ghost-word horizontal parallax ---------- */
@@ -252,8 +283,8 @@
     }
 
     /* ---------- Parallax depth: hero layers, imagery, facts band ---------- */
-    var parallaxMQ = window.matchMedia("(min-width: 881px)");
-    var smallMQ = window.matchMedia("(max-width: 880px)");
+    var parallaxMQ = safeMatchMedia("(min-width: 881px)");
+    var smallMQ = safeMatchMedia("(max-width: 880px)");
     function mFactor() { return smallMQ.matches ? 0.55 : 1; }
     var parallaxOn = !reduceMotion && !lowPower;
     var heroSection = document.querySelector(".upper-page");
@@ -345,7 +376,7 @@
     window.addEventListener("resize", function () {
         if (parallaxResizeTick) return;
         parallaxResizeTick = true;
-        window.requestAnimationFrame(function () {
+        requestFrame(function () {
             if (parallaxOn) measureParallax();
             parallaxResizeTick = false;
         });
@@ -417,9 +448,9 @@
             var p = Math.min((ts - start) / duration, 1);
             var eased = 1 - Math.pow(1 - p, 3);
             el.textContent = Math.round(target * eased);
-            if (p < 1) window.requestAnimationFrame(step);
+            if (p < 1) requestFrame(step);
         }
-        window.requestAnimationFrame(step);
+        requestFrame(step);
     }
     if ("IntersectionObserver" in window) {
         var countObs = new IntersectionObserver(function (entries) {
@@ -537,7 +568,7 @@
             openModal = modal;
             modalReturnFocus = trigger;
             var closeBtn = modal.querySelector(".close-modal");
-            if (closeBtn) window.requestAnimationFrame(function () {
+            if (closeBtn) requestFrame(function () {
                 if (openModal === modal) closeBtn.focus();
             });
         });
@@ -716,7 +747,7 @@
     }
 
     /* ---------- Custom cursor: electric plasma trail (canvas) ---------- */
-    var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    var finePointer = safeMatchMedia("(hover: hover) and (pointer: fine)").matches;
     if (finePointer && !reduceMotion && !lowPower) {
         var canvas = document.createElement("canvas");
         canvas.className = "plasma-canvas";
@@ -750,7 +781,7 @@
         var LIFE = 520;
 
         function scheduleFrame() {
-            if (!raf && !document.hidden) raf = window.requestAnimationFrame(frame);
+            if (!raf && !document.hidden) raf = requestFrame(frame);
         }
 
         function sizeCanvas() {
@@ -767,7 +798,7 @@
         function isDark() { return document.documentElement.getAttribute("data-theme") === "dark"; }
 
         function pushPoint(x, y, speed) {
-            var now = performance.now();
+            var now = animationClockNow();
             points.push({ x: x, y: y, t: now, s: speed });
             if (points.length > 56) points.shift();
         }
@@ -779,13 +810,13 @@
                 sparks.push({
                     x: mouseX, y: mouseY,
                     vx: Math.cos(a) * v, vy: Math.sin(a) * v,
-                    t: performance.now()
+                    t: animationClockNow()
                 });
             }
         }
 
         document.addEventListener("mousemove", function (e) {
-            var now = performance.now();
+            var now = animationClockNow();
             var dx = e.clientX - lastX, dy = e.clientY - lastY;
             var speed = Math.min(Math.sqrt(dx * dx + dy * dy), 60);
             if (speed > 1.2) pushPoint(e.clientX, e.clientY, speed);
@@ -829,7 +860,7 @@
         document.addEventListener("mouseup", function () { body.classList.remove("is-cursor-down"); });
         document.addEventListener("mouseleave", function () {
             body.classList.add("is-cursor-hidden");
-            if (raf) window.cancelAnimationFrame(raf);
+            if (raf) cancelFrame(raf);
             raf = 0;
             ctx.clearRect(0, 0, W, H);
         });
@@ -839,7 +870,7 @@
         });
         document.addEventListener("visibilitychange", function () {
             if (document.hidden) {
-                if (raf) window.cancelAnimationFrame(raf);
+                if (raf) cancelFrame(raf);
                 raf = 0;
                 ctx.clearRect(0, 0, W, H);
             } else {
@@ -944,12 +975,12 @@
        FX LAYER — hover + parallax on every element (pairs with uukays-v2.css)
        ========================================================================== */
     (function fxLayer() {
-        var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+        var fine = safeMatchMedia("(hover: hover) and (pointer: fine)").matches;
         var canTranslate = !!(window.CSS && CSS.supports && CSS.supports("translate", "0 1px"));
         function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
         function lerp(a, b, t) { return a + (b - a) * t; }
         function $all(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
-        var raf = window.requestAnimationFrame.bind(window);
+        var raf = requestFrame;
 
         /* ---- 1. Hero title: split into letters (entrance + hover) ---- */
         var heroTitleEl = document.querySelector(".home-page-title");
@@ -1177,7 +1208,7 @@
 
         /* ---- 5. One scroll pipeline: parallax items, hero extras, marquee velocity ---- */
         var marquees = $all(".marquee");
-        var lastY = window.scrollY || window.pageYOffset, lastT = performance.now();
+        var lastY = window.scrollY || window.pageYOffset, lastT = animationClockNow();
         var vel = 0, velRaf = 0, fxTicking = false;
         function applyVelocity() {
             velRaf = 0;
@@ -1197,7 +1228,7 @@
         function fxScroll() {
             fxTicking = false;
             var y = window.scrollY || window.pageYOffset;
-            var now = performance.now();
+            var now = animationClockNow();
             var dt = Math.max(now - lastT, 1);
             var inst = (y - lastY) / dt * 16.7;
             vel = lerp(vel, inst, 0.35);
@@ -1361,8 +1392,8 @@
         if (reduceMotion) return;
         var GLYPHS = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#$%&*+/<>=?";
         var NAME_RE = /ukasyah\s*['\u2019]?\s*abdurrohman/i;
-        var raf = window.requestAnimationFrame.bind(window);
-        var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+        var raf = requestFrame;
+        var fine = safeMatchMedia("(hover: hover) and (pointer: fine)").matches;
 
         function textNodes(el) {
             var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), a = [], n;
@@ -1394,7 +1425,7 @@
             });
             el._scrRunning = true;
             el.classList.add("is-scrambling");
-            var start = performance.now() + (delay || 0), lastDraw = 0;
+            var start = animationClockNow() + (delay || 0), lastDraw = 0;
             (function frame(now) {
                 var t = now - start;
                 if (t < 0) { raf(frame); return; }
@@ -1415,7 +1446,7 @@
                 el.classList.remove("is-scrambling");
                 el.style.minHeight = minH;
                 locked.forEach(function (c) { c.style.width = ""; c.style.textAlign = ""; });
-            })(performance.now());
+            })(animationClockNow());
         }
 
         /* targets: only elements that opt in with data-scramble (hero title is handled below) */
