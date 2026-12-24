@@ -44,6 +44,12 @@
     var toggleBtn = document.createElement("button");
     toggleBtn.type = "button";
     toggleBtn.className = "theme-toggle";
+    toggleBtn.style.setProperty("display", "none", "important");
+    toggleBtn.disabled = true;
+    function revealThemeToggle() {
+        toggleBtn.style.removeProperty("display");
+        toggleBtn.disabled = false;
+    }
     toggleBtn.innerHTML =
         '<svg class="tt-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>' +
         '<svg class="tt-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M4.2 12H2M22 12h-2.2M5.7 5.7 3.9 3.9M20.1 20.1l-1.8-1.8M18.3 5.7l1.8-1.8M3.9 20.1l1.8-1.8"/></svg>';
@@ -193,7 +199,7 @@
             setCount(100);
             preloader.classList.add("is-complete");
             setTimeout(function () { preloader.classList.add("is-wiping"); }, 250);
-            setTimeout(function () { preloader.classList.add("is-done"); }, 750);
+            setTimeout(function () { preloader.classList.add("is-done"); revealThemeToggle(); }, 750);
             setTimeout(playIntroSound, 800); /* loading finished and the site is revealed */
         };
         var preTick = function (now) {
@@ -210,6 +216,7 @@
             setTimeout(finishPreloader, 1600);
         }
     } else {
+        revealThemeToggle();
         /* first page of the visit has no preloader: play once the page has loaded */
         if (document.readyState === "complete") setTimeout(playIntroSound, 400);
         else window.addEventListener("load", function () { setTimeout(playIntroSound, 400); });
