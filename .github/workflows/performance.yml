@@ -73,6 +73,29 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
+
+      - name: Prepare per-run performance history
+        if: always()
+        run: |
+          set -eu
+          mkdir -p performance-history
+          measurement="$(find test-results -type f -name 'homepage-resource-budget.json' -print -quit 2>/dev/null || true)"
+          if [ -z "$measurement" ]; then
+            echo "No measurement JSON was produced; skipping history report."
+            exit 0
+          fi
+          cp "$measurement" performance-history/homepage-resource-budget.json
+          node scripts/performance-trend-report.cjs performance-history/homepage-resource-budget.json > performance-history/trend-report.md
+
+      - name: Upload retained performance history
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-history-${{ github.run_number }}
+          path: performance-history/
+          if-no-files-found: ignore
+          retention-days: 30
+
       - name: Upload test diagnostics
         if: always()
         uses: actions/upload-artifact@v4
