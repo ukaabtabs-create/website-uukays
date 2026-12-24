@@ -56,11 +56,14 @@ test.describe("UKAABTABS static page smoke tests", () => {
     await expect(page.locator("html")).not.toHaveAttribute("data-theme", before || "");
   });
 
-  test("project filter announces an empty category and restores all work", async ({ page }) => {
+  test("project filters show matching work and restore all work", async ({ page }) => {
     await page.goto("/karya.html");
-    await page.locator(".karya-filter[data-filter='development']").click();
-    await expect(page.locator(".s5-empty")).toBeVisible();
-    await expect(page.locator(".s5-empty")).toContainText("No projects");
+    await page.locator(".karya-filter[data-filter='graphic']").click();
+    await expect(page.locator(".karya-card:visible")).toHaveCount(2);
+    await expect(page.locator(".karya-filter[data-filter='graphic']")).toHaveAttribute("aria-pressed", "true");
+    await page.locator(".karya-filter[data-filter='ui']").click();
+    await expect(page.locator(".karya-card:visible")).toHaveCount(1);
+    await expect(page.locator(".s5-empty")).toBeHidden();
     await page.locator(".karya-filter[data-filter='all']").click();
     await expect(page.locator(".karya-card:visible")).toHaveCount(3);
     await expect(page.locator(".s5-empty")).toBeHidden();
