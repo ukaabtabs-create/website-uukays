@@ -43,7 +43,7 @@ class IntrinsicImageDimensionsTests(unittest.TestCase):
             page.write_text('<img src="sample.png" width="320" alt="sample">', encoding="utf-8")
 
             self.assertEqual(add_intrinsic_image_dimensions(page, root), 1)
-            self.assertIn('width="320" height="200"', page.read_text(encoding="utf-8"))
+            self.assertRegex(page.read_text(encoding="utf-8"), r'width="320"[^>]*height="200"')
 
 
 if __name__ == "__main__":
