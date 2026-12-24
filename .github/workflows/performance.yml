@@ -47,7 +47,28 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Run browser and performance budget tests
+        id: performance_tests
         run: npx playwright test tests/homepage-resource-budget.spec.cjs --project=chromium
+
+      - name: Write performance test summary
+        if: always()
+        env:
+          TEST_OUTCOME: ${{ steps.performance_tests.outcome }}
+        run: |
+          {
+            echo "## Homepage performance budget"
+            echo
+            echo "- **Test result:** ${TEST_OUTCOME:-not-run}"
+            echo "- **Commit:** \`${GITHUB_SHA:0:7}\`"
+            echo "- **Browser:** Chromium"
+            echo "- **Scope:** tests/homepage-resource-budget.spec.cjs"
+            echo
+            if [ "${TEST_OUTCOME}" = "success" ]; then
+              echo "The homepage resource budget test completed successfully."
+            else
+              echo "The performance test did not complete successfully. Review the workflow logs and the diagnostics artifact below."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload test diagnostics
         if: always()
