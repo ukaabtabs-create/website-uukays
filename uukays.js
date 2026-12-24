@@ -17,26 +17,27 @@
             removeListener: function () {}
         };
     }
-    /* Keep animation timestamps on one clock even without the Performance API. */
-    var clockOrigin = Date.now();
+    /* Keep a continuous animation timeline across clock source changes. */
     var lastAnimationTime = 0;
-    var animationClockOffset = null;
+    var lastClockSample = null;
+    var lastClockSource = null;
     function animationClockNow() {
-        var elapsed = Date.now() - clockOrigin;
-        var value = elapsed;
+        var sample = Date.now();
+        var source = "date";
         try {
             if (window.performance && typeof window.performance.now === "function") {
-                value = window.performance.now();
-                if (!isFinite(value)) throw new Error("Invalid animation timestamp");
-                if (animationClockOffset !== null) value += animationClockOffset;
-                lastAnimationTime = Math.max(lastAnimationTime, value);
-                return lastAnimationTime;
+                var perfSample = window.performance.now();
+                if (typeof perfSample === "number" && isFinite(perfSample)) {
+                    sample = perfSample;
+                    source = "performance";
+                }
             }
         } catch (err) {}
-        // Keep the fallback on the same timeline if the performance clock fails.
-        if (animationClockOffset === null) animationClockOffset = lastAnimationTime - elapsed;
-        value = elapsed + animationClockOffset;
-        lastAnimationTime = Math.max(lastAnimationTime, value);
+        if (lastClockSample !== null && source === lastClockSource) {
+            lastAnimationTime += Math.max(0, sample - lastClockSample);
+        }
+        lastClockSample = sample;
+        lastClockSource = source;
         return lastAnimationTime;
     }
     var nativeRequestFrame = window.requestAnimationFrame;
