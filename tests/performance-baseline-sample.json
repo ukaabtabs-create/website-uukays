@@ -1,0 +1,13 @@
+{
+  "measuredAt": "2026-12-24T04:24:57.046Z",
+  "source": "GitHub Actions run 51508740991 / PR #52",
+  "browser": "chromium",
+  "budgets": {
+    "maxRequests": 100,
+    "maxEncodedBytes": 8388608
+  },
+  "requests": 18,
+  "encodedBytes": 2748656,
+  "sampleCount": 1,
+  "calibrationStatus": "insufficient-samples"
+}
