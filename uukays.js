@@ -19,14 +19,14 @@
     }
     /* Keep animation timestamps on one clock even without the Performance API. */
     var clockOrigin = Date.now();
-    function clockNow() {
+    function animationClockNow() {
         return window.performance && typeof window.performance.now === "function"
             ? window.performance.now() : Date.now() - clockOrigin;
     }
     var nativeRequestFrame = window.requestAnimationFrame;
     var requestFrame = typeof nativeRequestFrame === "function"
         ? function (callback) { return nativeRequestFrame.call(window, callback); }
-        : function (callback) { return setTimeout(function () { callback(clockNow()); }, 16); };
+        : function (callback) { return setTimeout(function () { callback(animationClockNow()); }, 16); };
 
     function cancelFrame(id) {
         if (typeof window.cancelAnimationFrame === "function") window.cancelAnimationFrame(id);
@@ -794,7 +794,7 @@
         function isDark() { return document.documentElement.getAttribute("data-theme") === "dark"; }
 
         function pushPoint(x, y, speed) {
-            var now = clockNow();
+            var now = animationClockNow();
             points.push({ x: x, y: y, t: now, s: speed });
             if (points.length > 56) points.shift();
         }
@@ -806,13 +806,13 @@
                 sparks.push({
                     x: mouseX, y: mouseY,
                     vx: Math.cos(a) * v, vy: Math.sin(a) * v,
-                    t: clockNow()
+                    t: animationClockNow()
                 });
             }
         }
 
         document.addEventListener("mousemove", function (e) {
-            var now = clockNow();
+            var now = animationClockNow();
             var dx = e.clientX - lastX, dy = e.clientY - lastY;
             var speed = Math.min(Math.sqrt(dx * dx + dy * dy), 60);
             if (speed > 1.2) pushPoint(e.clientX, e.clientY, speed);
@@ -1204,7 +1204,7 @@
 
         /* ---- 5. One scroll pipeline: parallax items, hero extras, marquee velocity ---- */
         var marquees = $all(".marquee");
-        var lastY = window.scrollY || window.pageYOffset, lastT = clockNow();
+        var lastY = window.scrollY || window.pageYOffset, lastT = animationClockNow();
         var vel = 0, velRaf = 0, fxTicking = false;
         function applyVelocity() {
             velRaf = 0;
@@ -1224,7 +1224,7 @@
         function fxScroll() {
             fxTicking = false;
             var y = window.scrollY || window.pageYOffset;
-            var now = clockNow();
+            var now = animationClockNow();
             var dt = Math.max(now - lastT, 1);
             var inst = (y - lastY) / dt * 16.7;
             vel = lerp(vel, inst, 0.35);
@@ -1421,7 +1421,7 @@
             });
             el._scrRunning = true;
             el.classList.add("is-scrambling");
-            var start = clockNow() + (delay || 0), lastDraw = 0;
+            var start = animationClockNow() + (delay || 0), lastDraw = 0;
             (function frame(now) {
                 var t = now - start;
                 if (t < 0) { raf(frame); return; }
@@ -1442,7 +1442,7 @@
                 el.classList.remove("is-scrambling");
                 el.style.minHeight = minH;
                 locked.forEach(function (c) { c.style.width = ""; c.style.textAlign = ""; });
-            })(clockNow());
+            })(animationClockNow());
         }
 
         /* targets: only elements that opt in with data-scramble (hero title is handled below) */
