@@ -109,7 +109,7 @@ test.describe("UKAABTABS static page smoke tests", () => {
       await page.addInitScript(() => { window.Intl = undefined; });
       await page.goto("/");
       const date = page.locator(".hero-clock .hc-date");
-      await expect(date).toHaveText(/^(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday), \\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) \\d{4}$/);
+      await expect(date).toHaveText(/^(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday), \d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) \d{4}$/);
       const expected = await page.evaluate(() => {
         const wib = new Date(Date.now() + 7 * 60 * 60 * 1000);
         const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
