@@ -5,6 +5,7 @@ const { test } = require("node:test");
 const {
   isValidMeasurement,
   isSafeRunId,
+  isSafeArtifactSize,
   isSafeArchiveEntry
 } = require("../scripts/collect-performance-history.cjs");
 
@@ -56,5 +57,14 @@ test("accepts a normal archive measurement path", () => {
 test("rejects absolute, traversal, backslash, and empty archive paths", () => {
   for (const entry of ["/tmp/homepage-resource-budget.json", "../homepage-resource-budget.json", "a/../homepage-resource-budget.json", "a\\..\\homepage-resource-budget.json", ""]) {
     assert.equal(isSafeArchiveEntry(entry), false);
+  }
+});
+
+
+test("accepts only positive artifact sizes up to 10 MiB", () => {
+  assert.equal(isSafeArtifactSize(1), true);
+  assert.equal(isSafeArtifactSize(10 * 1024 * 1024), true);
+  for (const size of [0, -1, 10 * 1024 * 1024 + 1, 1.5, "1024", null, undefined]) {
+    assert.equal(isSafeArtifactSize(size), false);
   }
 });

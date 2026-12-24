@@ -86,9 +86,7 @@ On pushes to `main`, the workflow now uses the read-only Actions API permission 
 
 The trend report is regenerated from the collected comparable samples and remains descriptive: fewer than three samples are provisional, and three or more still require manual review. Pull-request runs do not query other runs; they report only their own measurement. Collection failures are non-blocking and leave the current run's measurement/report intact.
 
-The collector validates that each sample is Chromium, has non-negative safe-integer request and byte metrics, and carries a parseable timestamp. Run/artifact identifiers and archive entry paths are checked before use. Regression tests cover valid and malformed samples, unsafe identifiers, and archive path traversal. The workflow grants only `actions: read` in addition to `contents: read`.
-
-, has non-negative safe-integer request and byte metrics, and carries a parseable timestamp. Run/artifact identifiers and archive entry paths are checked before use. Regression tests cover valid and malformed samples, unsafe identifiers, and archive path traversal. The workflow grants only `actions: read` in addition to `contents: read`.
+The collector validates Chromium samples, non-negative safe-integer metrics, timestamps, identifiers, and archive paths. Each downloaded ZIP is capped at 10 MiB; an invalid, oversized, or unreadable artifact is skipped independently so later runs can still be collected. Regression tests cover these validation rules. The workflow grants only `actions: read` in addition to `contents: read`.
 
 This is a rolling collection of up to 20 recent successful main-branch runs whose artifacts have not expired (30-day retention). It is not permanent storage, and expired/missing artifacts are skipped. No third-party service is used, and the workflow does not change thresholds or automatically calibrate the budget.
 
