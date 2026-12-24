@@ -16,6 +16,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: performance-${{ github.workflow }}-${{ github.ref }}
@@ -44,7 +45,7 @@ jobs:
         run: npm install --no-save --no-package-lock @playwright/test
 
       - name: Test performance analysis tools
-        run: node --test tests/performance-baseline-analyzer.test.cjs tests/performance-trend-report.test.cjs tests/collect-performance-history.test.cjs
+        run: node --test tests/performance-baseline-analyzer.test.cjs tests/performance-trend-report.test.cjs tests/collect-performance-history.test.cjs tests/collect-performance-history.test.cjs
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
