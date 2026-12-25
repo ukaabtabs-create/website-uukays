@@ -598,7 +598,7 @@ html[data-theme] .theme-toggle{z-index:10020!important;pointer-events:auto!impor
     const w=theme.getBoundingClientRect().width||28;
     theme.style.setProperty('left',(l.left-6-w)+'px','important');
     theme.style.setProperty('right','auto','important');
-    theme.style.setProperty('top',l.top+'px','important');
+    theme.style.setProperty('top',(l.top+4)+'px','important');
   }
   window.addEventListener('resize',align);
   window.addEventListener('orientationchange',align);
