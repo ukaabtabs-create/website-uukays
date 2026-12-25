@@ -367,6 +367,7 @@
     var toggle = document.querySelector(".navbar-toggle");
     function setNavOpen(open) {
         body.classList.toggle("nav-open", open);
+        if (open && toggle) toggle.focus();
         if (toggle) {
             toggle.setAttribute("aria-expanded", open ? "true" : "false");
             toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
@@ -386,6 +387,17 @@
             }
         });
     }
+
+    /* Keep keyboard navigation inside the open menu. */
+    document.addEventListener("keydown", function (e) {
+        if (e.key !== "Tab" || !body.classList.contains("nav-open")) return;
+        var links = Array.prototype.slice.call(document.querySelectorAll(".navbar .nav-logo-static, .navbar-nav a, .navbar-toggle"));
+        if (!links.length) return;
+        var first = links[0], last = links[links.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    window.addEventListener("pageshow", function () { setNavOpen(false); });
 
     /* ---------- To top ---------- */
     var toTop = document.querySelector(".to-top");
