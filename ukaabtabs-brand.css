@@ -369,3 +369,39 @@ img { color: transparent; }
   .navbar .brand-mark { height: 26px !important; max-width: 26px !important; }
   .navbar .nav-logo-static { gap: 5px !important; }
 }
+
+/* Phone menu: a full viewport overlay, starting at the first item. */
+@media (max-width:600px) and (hover:none) and (pointer:coarse) {
+  body.nav-open .navbar {
+    position:fixed!important; inset:0!important; width:100%!important;
+    height:100dvh!important; min-height:100dvh!important;
+    display:flex!important; flex-direction:column!important;
+    align-items:stretch!important; justify-content:flex-start!important;
+    padding:0!important; background:#11100e!important;
+    z-index:1000!important; overflow:hidden!important;
+    transform:none!important; filter:none!important;
+    -webkit-backdrop-filter:none!important; backdrop-filter:none!important;
+  }
+  body.nav-open .navbar .nav-logo-static {
+    flex:0 0 72px!important; margin:0!important; padding:0 16px!important;
+    position:relative!important; z-index:2!important;
+  }
+  body.nav-open .navbar .navbar-nav {
+    position:absolute!important; inset:72px 0 0!important;
+    display:flex!important; flex-direction:column!important;
+    justify-content:flex-start!important; align-items:stretch!important;
+    height:calc(100dvh - 72px)!important; max-height:none!important;
+    width:100%!important; padding:16px 24px 32px!important;
+    margin:0!important; gap:0!important; overflow-y:auto!important;
+    overscroll-behavior:contain; opacity:1!important; visibility:visible!important;
+    transform:none!important; background:#11100e!important;
+  }
+  body.nav-open .navbar .navbar-nav a.nav-link {
+    flex:0 0 auto!important; margin:0!important; width:100%!important;
+    padding:12px 0!important; font-size:clamp(26px,7vw,42px)!important;
+    line-height:1.2!important; color:#f3eee3!important;
+  }
+  body.nav-open .navbar .navbar-nav a.nav-link.active { color:#EFC400!important; }
+  body.nav-open {overflow:hidden!important;}
+  body.nav-open .navbar-toggle {position:fixed!important; z-index:1100!important; top:16px!important; right:16px!important;}
+}
