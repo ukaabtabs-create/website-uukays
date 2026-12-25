@@ -592,13 +592,13 @@ html[data-theme] .theme-toggle{z-index:10020!important;pointer-events:auto!impor
     const theme=document.querySelector('.theme-toggle'), lang=document.querySelector('.language-switch'), menu=document.querySelector('.navbar-toggle');
     if(!theme||!lang||!menu) return;
     const active=getComputedStyle(menu).display!=='none' && menu.getBoundingClientRect().width>0;
-    if(!active){theme.style.removeProperty('left');theme.style.removeProperty('right');theme.style.removeProperty('top');return;}
-    const l=lang.getBoundingClientRect();
-    if(!l.width||!l.height)return;
-    const w=theme.getBoundingClientRect().width||28;
-    theme.style.setProperty('left',(l.left-6-w)+'px','important');
+    if(!active){['left','right','top'].forEach(p=>theme.style.removeProperty(p));return;}
+    const l=lang.getBoundingClientRect(), t=theme.getBoundingClientRect();
+    if(!l.width||!l.height||!t.width||!t.height)return;
+    const currentTop=parseFloat(getComputedStyle(theme).top);
+    theme.style.setProperty('left',(l.left-6-t.width)+'px','important');
     theme.style.setProperty('right','auto','important');
-    theme.style.setProperty('top',(l.top+8)+'px','important');
+    if(Number.isFinite(currentTop)) theme.style.setProperty('top',(currentTop+(l.top+l.height/2)-(t.top+t.height/2))+'px','important');
   }
   window.addEventListener('resize',align);
   window.addEventListener('orientationchange',align);
