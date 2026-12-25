@@ -94,15 +94,7 @@ html[data-theme] .theme-toggle{z-index:10020!important;pointer-events:auto!impor
   html[data-theme] body.page-home > .theme-toggle svg {position:absolute!important; top:50%!important; left:50%!important; margin:0!important; translate:-50% -50%!important;}
 }
 </style>
-<style id="theme-control-nudge">
-@media screen and (max-width:600px) {
-  html[data-theme] body.page-home:not(.nav-open) > .theme-toggle {
-    top: 6px !important;
-    right: 90px !important;
-    width: 28px !important;
-  }
-}
-</style>
+
 </head>
 <body class="page-home">
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -586,28 +578,23 @@ html[data-theme] .theme-toggle{z-index:10020!important;pointer-events:auto!impor
     <script src="stage4-motion.js" defer></script>
     <script src="stage13-scroll-cards.js" defer></script>
 <script src="language-switch.js?v=9" defer></script>
-<script id="mobile-control-spacing">
-(function(){
-  function align(){
-    const theme=document.querySelector('.theme-toggle'), lang=document.querySelector('.language-switch'), menu=document.querySelector('.navbar-toggle');
-    if(!theme||!lang||!menu) return;
-    const active=getComputedStyle(menu).display!=='none' && menu.getBoundingClientRect().width>0;
-    if(!active){['left','right','top'].forEach(p=>theme.style.removeProperty(p));return;}
-    const l=lang.getBoundingClientRect(), t=theme.getBoundingClientRect();
-    if(!l.width||!l.height||!t.width||!t.height)return;
-    const currentTop=parseFloat(getComputedStyle(theme).top);
-    theme.style.setProperty('left',(l.left-6-t.width)+'px','important');
-    theme.style.setProperty('right','auto','important');
-    if(Number.isFinite(currentTop)) theme.style.setProperty('top',(currentTop+(l.top+l.height/2)-(t.top+t.height/2))+'px','important');
+<style id="mobile-header-final">
+@media screen and (max-width:600px) {
+  html[data-theme] body.page-home:not(.nav-open) > .theme-toggle,
+  html[data-theme] body.page-home:not(.nav-open) > .language-switch {
+    position:fixed!important; top:12px!important; bottom:auto!important;
+    width:40px!important; height:40px!important; margin:0!important; padding:0!important;
+    display:flex!important; align-items:center!important; justify-content:center!important;
+    transform:none!important; translate:none!important; line-height:1!important;
+    box-sizing:border-box!important;
   }
-  window.addEventListener('resize',align);
-  window.addEventListener('orientationchange',align);
-  window.addEventListener('load',align);
-  if(document.fonts)document.fonts.ready.then(align);
-  const observer=new MutationObserver(align);
-  observer.observe(document.body,{childList:true,subtree:false});
-  align();
-})();
-</script>
+  html[data-theme] body.page-home:not(.nav-open) > .theme-toggle {left:auto!important; right:112px!important;}
+  html[data-theme] body.page-home:not(.nav-open) > .language-switch {left:auto!important; right:64px!important;}
+  html[data-theme] body.page-home > .theme-toggle svg {
+    position:static!important; inset:auto!important; margin:0!important; translate:none!important;
+    display:block!important; flex:none!important;
+  }
+}
+</style>
 </body>
 </html>
