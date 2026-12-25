@@ -46,3 +46,20 @@
 @media screen and (max-width: 600px) {
   .navbar .language-switch { top: calc(var(--controls-top, 64px) + 42px) !important; }
 }
+
+/* Transparent theme and language controls; preserve accessible contrast. */
+html[data-theme] body .theme-toggle,
+html[data-theme] body .navbar .language-switch {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html[data-theme] body .theme-toggle:hover,
+html[data-theme] body .navbar .language-switch:hover {
+  color: var(--accent) !important;
+}
+html[data-theme] body .theme-toggle:focus-visible,
+html[data-theme] body .navbar .language-switch:focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px;
+}
