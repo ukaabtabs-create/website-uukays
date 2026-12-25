@@ -25,3 +25,24 @@
   if (document.fonts) document.fonts.ready.then(position);
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(position).observe(header);
 })();
+
+/* Keep mobile controls directly beside the menu button. */
+(()=> {
+  const mq=window.matchMedia('(max-width: 600px) and (hover: none) and (pointer: coarse)');
+  const place=()=>{
+    if(!mq.matches) return;
+    const menu=document.querySelector('.navbar-toggle');
+    if(!menu) return;
+    const r=menu.getBoundingClientRect();
+    if(!r.width) return;
+    const root=document.documentElement;
+    root.style.setProperty('--mobile-control-top', (r.top+(r.height-36)/2)+'px');
+    root.style.setProperty('--mobile-language-right', (window.innerWidth-r.left+8)+'px');
+    root.style.setProperty('--mobile-theme-right', (window.innerWidth-r.left+52)+'px');
+  };
+  place();
+  window.addEventListener('resize',place);
+  window.addEventListener('orientationchange',place);
+  if(document.fonts) document.fonts.ready.then(place);
+  if(mq.addEventListener) mq.addEventListener('change',place);
+})();
