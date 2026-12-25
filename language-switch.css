@@ -1,6 +1,6 @@
 
 /* Language and theme controls: a vertical stack at the right edge. */
-.navbar .language-switch,
+body .language-switch,
 .theme-toggle {
   position: fixed !important;
   right: 24px !important;
@@ -12,7 +12,7 @@
   transform: none !important;
 }
 .theme-toggle { top: 18px !important; }
-.navbar .language-switch {
+body .language-switch {
   top: 62px !important;
   display: flex;
   align-items: center;
@@ -23,50 +23,50 @@
   color: var(--ink);
 }
 @media (max-width: 1100px) {
-  .navbar .language-switch, .theme-toggle { right: 64px !important; }
+  body .language-switch, .theme-toggle { right: 64px !important; }
   .theme-toggle { top: 12px !important; }
-  .navbar .language-switch { top: 56px !important; }
+  body .language-switch { top: 56px !important; }
 }
 @media (max-width: 600px) {
-  .navbar .language-switch, .theme-toggle { right: 56px !important; width: 34px !important; height: 34px !important; }
+  body .language-switch, .theme-toggle { right: 56px !important; width: 34px !important; height: 34px !important; }
   .theme-toggle { top: 10px !important; }
-  .navbar .language-switch { top: 52px !important; }
+  body .language-switch { top: 52px !important; }
 }
-@media print { .navbar .language-switch { display: none !important; } }
+@media print { body .language-switch { display: none !important; } }
 
 
 /* Stack below the header / Contact at every viewport width. */
 @media screen {
-  .navbar .language-switch, .theme-toggle {
+  body .language-switch, .theme-toggle {
     right: var(--controls-right, 24px) !important;
   }
   .theme-toggle { top: var(--controls-top, 72px) !important; }
-  .navbar .language-switch { top: calc(var(--controls-top, 72px) + 44px) !important; }
+  body .language-switch { top: calc(var(--controls-top, 72px) + 44px) !important; }
 }
 @media screen and (max-width: 600px) {
-  .navbar .language-switch { top: calc(var(--controls-top, 64px) + 42px) !important; }
+  body .language-switch { top: calc(var(--controls-top, 64px) + 42px) !important; }
 }
 
 /* Transparent theme and language controls; preserve accessible contrast. */
 html[data-theme] body .theme-toggle,
-html[data-theme] body .navbar .language-switch {
+html[data-theme] body body .language-switch {
   background: transparent !important;
   border-color: transparent !important;
   box-shadow: none !important;
 }
 html[data-theme] body .theme-toggle:hover,
-html[data-theme] body .navbar .language-switch:hover {
+html[data-theme] body body .language-switch:hover {
   color: var(--accent) !important;
 }
 html[data-theme] body .theme-toggle:focus-visible,
-html[data-theme] body .navbar .language-switch:focus-visible {
+html[data-theme] body body .language-switch:focus-visible {
   outline: 2px solid var(--accent) !important;
   outline-offset: 2px;
 }
 
 /* Align both transparent controls on the same vertical centre line. */
 html[data-theme] body .theme-toggle,
-html[data-theme] body .navbar .language-switch {
+html[data-theme] body body .language-switch {
   box-sizing: border-box !important;
   padding: 0 !important;
   margin: 0 !important;
