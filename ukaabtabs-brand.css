@@ -405,3 +405,23 @@ img { color: transparent; }
   body.nav-open {overflow:hidden!important;}
   body.nav-open .navbar-toggle {position:fixed!important; z-index:1100!important; top:16px!important; right:16px!important;}
 }
+
+/* Final phone overlay: opaque, above all page content. */
+@media (max-width:600px) and (hover:none) and (pointer:coarse) {
+  html body.nav-open .navbar {
+    background:#11100e!important; background-image:none!important;
+    opacity:1!important; isolation:isolate!important; z-index:10000!important;
+    height:100dvh!important; min-height:100dvh!important;
+    max-height:100dvh!important; overflow:hidden!important;
+    -webkit-backdrop-filter:none!important; backdrop-filter:none!important;
+  }
+  html body.nav-open .navbar .navbar-nav {
+    background:#11100e!important; background-image:none!important;
+    opacity:1!important; visibility:visible!important;
+    inset:72px 0 0!important; height:calc(100dvh - 72px)!important;
+    overflow-y:auto!important; justify-content:flex-start!important;
+    transform:none!important; padding:16px 24px 32px!important;
+  }
+  html body.nav-open .navbar-toggle {z-index:10001!important;}
+  html body.nav-open .theme-toggle {visibility:hidden!important;}
+}
