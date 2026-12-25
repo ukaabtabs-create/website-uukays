@@ -1426,7 +1426,8 @@ body.is-cursor-down .cursor-ring { width: 26px; height: 26px; }
     body { overflow: visible; background: #fff; }
 }
 
-/* Cinematic navigation: full-screen menu on every viewport. */
+/* Cinematic navigation: phones only. */
+@media (max-width: 600px) and (hover: none) and (pointer: coarse) {
 .navbar, body.is-scrolled .navbar {
     height: 76px; padding: 0 calc(var(--frame) + 24px);
     align-items: center; justify-content: flex-start;
@@ -1492,4 +1493,6 @@ body.nav-open .theme-toggle { visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
     .navbar .navbar-nav, .navbar .navbar-nav a.nav-link { transition: none; }
+}
+
 }
