@@ -425,3 +425,17 @@ img { color: transparent; }
   html body.nav-open .navbar-toggle {z-index:10001!important;}
   html body.nav-open .theme-toggle {visibility:hidden!important;}
 }
+
+/* Accessible hamburger contrast in light and dark themes. */
+html[data-theme="light"] body .navbar-toggle {
+  background:#fff!important; border:1px solid #242424!important;
+  color:#171717!important;
+}
+html[data-theme="light"] body .navbar-toggle span {
+  background:#171717!important; opacity:1;
+}
+html[data-theme="light"] body.nav-open .navbar-toggle span:nth-child(2) { opacity:0!important; }
+html[data-theme="light"] body.nav-open .navbar-toggle { background:#171717!important; }
+html[data-theme="light"] body.nav-open .navbar-toggle span { background:#fff!important; }
+html[data-theme="dark"] body .navbar-toggle { background:#171717!important; border:1px solid #777!important; }
+html[data-theme="dark"] body .navbar-toggle span { background:#fff!important; }
