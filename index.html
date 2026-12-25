@@ -73,6 +73,27 @@ html[data-theme] .theme-toggle{z-index:10020!important;pointer-events:auto!impor
   html[data-theme] body.nav-open .language-switch {visibility:hidden!important;}
 }
 </style>
+<style id="header-control-alignment">
+@media screen and (max-width:600px) {
+  html body.page-home:not(.nav-open) > .navbar-toggle {
+    position:fixed!important; top:12px!important; right:16px!important;
+    width:40px!important; height:40px!important; margin:0!important;
+    box-sizing:border-box!important;
+  }
+  html[data-theme] body.page-home:not(.nav-open) > .theme-toggle,
+  html[data-theme] body.page-home:not(.nav-open) > .language-switch {
+    position:fixed!important; top:12px!important; bottom:auto!important; left:auto!important;
+    width:40px!important; height:40px!important; margin:0!important; padding:0!important;
+    box-sizing:border-box!important; align-items:center!important; justify-content:center!important;
+    background:transparent!important; border:0!important; box-shadow:none!important;
+    transform:none!important; z-index:10020!important;
+  }
+  html[data-theme] body.page-home:not(.nav-open) > .theme-toggle {right:112px!important;}
+  html[data-theme] body.page-home:not(.nav-open) > .language-switch {right:64px!important; display:flex!important;}
+  html[data-theme] body.page-home:not(.nav-open) > .theme-toggle:not([disabled]) {display:flex!important;}
+  html[data-theme] body.page-home > .theme-toggle svg {position:absolute!important; top:50%!important; left:50%!important; margin:0!important; translate:-50% -50%!important;}
+}
+</style>
 </head>
 <body class="page-home">
     <a class="skip-link" href="#main-content">Skip to content</a>
