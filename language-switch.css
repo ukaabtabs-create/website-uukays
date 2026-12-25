@@ -81,3 +81,29 @@ html[data-theme] body .theme-toggle svg {
   flex: 0 0 auto;
   margin: 0 !important;
 }
+
+/* Mobile: controls immediately left of the hamburger, on its centre line. */
+@media screen and (max-width: 600px) and (hover: none) and (pointer: coarse) {
+  html[data-theme] body .theme-toggle,
+  html[data-theme] body .language-switch {
+    position: fixed !important;
+    top: var(--mobile-control-top, 15px) !important;
+    width: 36px !important;
+    height: 36px !important;
+    right: var(--mobile-theme-right, 108px) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+    background: transparent !important;
+    border: 0 !important;
+    z-index: 1002 !important;
+  }
+  html[data-theme] body .language-switch {
+    right: var(--mobile-language-right, 64px) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  html body.nav-open .theme-toggle,
+  html body.nav-open .language-switch { visibility: hidden !important; }
+}
