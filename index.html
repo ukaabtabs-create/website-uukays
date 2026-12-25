@@ -94,6 +94,13 @@ html[data-theme] .theme-toggle{z-index:10020!important;pointer-events:auto!impor
   html[data-theme] body.page-home > .theme-toggle svg {position:absolute!important; top:50%!important; left:50%!important; margin:0!important; translate:-50% -50%!important;}
 }
 </style>
+<style id="theme-control-nudge">
+@media screen and (max-width:600px) {
+  html[data-theme] body.page-home:not(.nav-open) > .theme-toggle {
+    top: 6px !important;
+  }
+}
+</style>
 </head>
 <body class="page-home">
     <a class="skip-link" href="#main-content">Skip to content</a>
