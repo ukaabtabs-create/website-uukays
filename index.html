@@ -586,5 +586,28 @@ html[data-theme] .theme-toggle{z-index:10020!important;pointer-events:auto!impor
     <script src="stage4-motion.js" defer></script>
     <script src="stage13-scroll-cards.js" defer></script>
 <script src="language-switch.js?v=9" defer></script>
+<script id="mobile-control-spacing">
+(function(){
+  function align(){
+    const theme=document.querySelector('.theme-toggle'), lang=document.querySelector('.language-switch'), menu=document.querySelector('.navbar-toggle');
+    if(!theme||!lang||!menu) return;
+    const active=getComputedStyle(menu).display!=='none' && menu.getBoundingClientRect().width>0;
+    if(!active){theme.style.removeProperty('left');theme.style.removeProperty('right');theme.style.removeProperty('top');return;}
+    const l=lang.getBoundingClientRect();
+    if(!l.width||!l.height)return;
+    const w=theme.getBoundingClientRect().width||28;
+    theme.style.setProperty('left',(l.left-6-w)+'px','important');
+    theme.style.setProperty('right','auto','important');
+    theme.style.setProperty('top',l.top+'px','important');
+  }
+  window.addEventListener('resize',align);
+  window.addEventListener('orientationchange',align);
+  window.addEventListener('load',align);
+  if(document.fonts)document.fonts.ready.then(align);
+  const observer=new MutationObserver(align);
+  observer.observe(document.body,{childList:true,subtree:false});
+  align();
+})();
+</script>
 </body>
 </html>
