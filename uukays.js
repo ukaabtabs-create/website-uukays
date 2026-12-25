@@ -364,13 +364,19 @@
     }, { passive: true });
 
     /* ---------- Mobile navigation ---------- */
+    var phoneMenu = window.matchMedia("(max-width: 600px) and (hover: none) and (pointer: coarse)");
     var toggle = document.querySelector(".navbar-toggle");
     var navPanel = document.querySelector(".navbar-nav");
     function setNavOpen(open) {
         body.classList.toggle("nav-open", open);
         if (navPanel) {
-            navPanel.setAttribute("aria-hidden", open ? "false" : "true");
-            navPanel.inert = !open;
+            if (phoneMenu.matches) {
+                navPanel.setAttribute("aria-hidden", open ? "false" : "true");
+                navPanel.inert = !open;
+            } else {
+                navPanel.removeAttribute("aria-hidden");
+                navPanel.inert = false;
+            }
         }
         if (open && toggle) toggle.focus();
         if (toggle) {
@@ -378,6 +384,7 @@
             toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
         }
     }
+    if (phoneMenu.addEventListener) phoneMenu.addEventListener("change", function () { setNavOpen(false); });
     if (toggle) {
         setNavOpen(false);
         toggle.addEventListener("click", function () {
@@ -396,7 +403,7 @@
 
     /* Keep keyboard navigation inside the open menu. */
     document.addEventListener("keydown", function (e) {
-        if (e.key !== "Tab" || !body.classList.contains("nav-open")) return;
+        if (!phoneMenu.matches || e.key !== "Tab" || !body.classList.contains("nav-open")) return;
         var links = Array.prototype.slice.call(document.querySelectorAll(".navbar .nav-logo-static, .navbar-nav a, .navbar-toggle"));
         if (!links.length) return;
         var first = links[0], last = links[links.length - 1];
