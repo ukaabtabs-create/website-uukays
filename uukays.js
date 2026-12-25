@@ -366,7 +366,7 @@
     /* ---------- Mobile navigation ---------- */
     var toggle = document.querySelector(".navbar-toggle");
     var navPanel = document.querySelector(".navbar-nav");
-    var mobileNav = window.matchMedia("(max-width: 880px)");
+    var mobileNav = window.matchMedia("(max-width: 600px) and (hover: none) and (pointer: coarse)");
     function setNavOpen(open) {
         body.classList.toggle("nav-open", open);
         if (navPanel) {
