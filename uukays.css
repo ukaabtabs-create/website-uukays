@@ -1426,8 +1426,8 @@ body.is-cursor-down .cursor-ring { width: 26px; height: 26px; }
     body { overflow: visible; background: #fff; }
 }
 
-/* Cinematic navigation: mobile and tablet only. */
-@media (max-width: 880px) {
+/* Cinematic navigation: phones only. */
+@media (max-width: 600px) {
 
 .navbar, body.is-scrolled .navbar {
     height: 76px; padding: 0 calc(var(--frame) + 24px);
