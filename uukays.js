@@ -265,7 +265,7 @@
 
     /* ---------- Parallax depth: hero layers, imagery, facts band ---------- */
     var parallaxMQ = window.matchMedia("(min-width: 881px)");
-    var smallMQ = window.matchMedia("(max-width: 880px)");
+    var smallMQ = window.matchMedia("(max-width: 600px)");
     function mFactor() { return smallMQ.matches ? 0.55 : 1; }
     var parallaxOn = !reduceMotion && !lowPower;
     var heroSection = document.querySelector(".upper-page");
