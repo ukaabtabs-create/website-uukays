@@ -1427,7 +1427,7 @@ body.is-cursor-down .cursor-ring { width: 26px; height: 26px; }
 }
 
 /* Cinematic navigation: phones only. */
-@media (max-width: 600px) {
+@media (max-width: 600px) and (hover: none) and (pointer: coarse) {
 
 .navbar, body.is-scrolled .navbar {
     height: 76px; padding: 0 calc(var(--frame) + 24px);
