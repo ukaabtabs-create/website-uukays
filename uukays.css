@@ -1426,7 +1426,9 @@ body.is-cursor-down .cursor-ring { width: 26px; height: 26px; }
     body { overflow: visible; background: #fff; }
 }
 
-/* Cinematic navigation: full-screen menu on every viewport. */
+/* Cinematic navigation: mobile and tablet only. */
+@media (max-width: 880px) {
+
 .navbar, body.is-scrolled .navbar {
     height: 76px; padding: 0 calc(var(--frame) + 24px);
     align-items: center; justify-content: flex-start;
@@ -1470,9 +1472,7 @@ body.nav-open .navbar .nav-logo-static { color: #f3eee3; }
 body.nav-open .navbar-toggle { background: #11100e; border-color: #76654e; }
 body.nav-open .navbar-toggle span { background: #f3eee3; }
 body.nav-open .theme-toggle { visibility: hidden; }
-@media (min-width: 881px) {
-    .theme-toggle { right: calc(var(--frame) + 80px); top: 18px; }
-}
+
 @media (max-width: 880px) {
     .navbar, body.is-scrolled .navbar { height: 70px; padding: 0 calc(var(--frame) + 12px); }
     .navbar-toggle { right: calc(var(--frame) + 12px); top: 15px; }
@@ -1492,4 +1492,6 @@ body.nav-open .theme-toggle { visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
     .navbar .navbar-nav, .navbar .navbar-nav a.nav-link { transition: none; }
+}
+
 }
