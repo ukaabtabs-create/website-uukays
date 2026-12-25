@@ -63,3 +63,21 @@ html[data-theme] body .navbar .language-switch:focus-visible {
   outline: 2px solid var(--accent) !important;
   outline-offset: 2px;
 }
+
+/* Align both transparent controls on the same vertical centre line. */
+html[data-theme] body .theme-toggle,
+html[data-theme] body .navbar .language-switch {
+  box-sizing: border-box !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  line-height: 1 !important;
+  border: 0 !important;
+}
+html[data-theme] body .theme-toggle:not([disabled]) { display: flex !important; }
+html[data-theme] body .theme-toggle svg {
+  flex: 0 0 auto;
+  margin: 0 !important;
+}
