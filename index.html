@@ -55,6 +55,24 @@ html[data-theme] .theme-toggle{z-index:10020!important;pointer-events:auto!impor
   html body.nav-open {overflow:auto!important;}
 }
 </style>
+<style id="mobile-controls-final">
+@media screen and (max-width:600px) and (hover:none) and (pointer:coarse) {
+  html[data-theme] body .theme-toggle,
+  html[data-theme] body .language-switch {
+    position:fixed!important; top:var(--mobile-control-top,14px)!important;
+    bottom:auto!important; left:auto!important;
+    width:36px!important; height:36px!important; margin:0!important; padding:0!important;
+    box-sizing:border-box!important; background:transparent!important; border:0!important;
+    box-shadow:none!important; transform:none!important; align-items:center!important;
+    justify-content:center!important; color:var(--ink)!important;
+  }
+  html[data-theme] body .theme-toggle {right:var(--mobile-theme-right,108px)!important;}
+  html[data-theme] body .language-switch {right:var(--mobile-language-right,64px)!important; display:flex!important;}
+  html[data-theme] body .theme-toggle svg {position:absolute!important; top:50%!important; left:50%!important; margin:0!important; translate:-50% -50%!important;}
+  html[data-theme] body.nav-open .theme-toggle,
+  html[data-theme] body.nav-open .language-switch {visibility:hidden!important;}
+}
+</style>
 </head>
 <body class="page-home">
     <a class="skip-link" href="#main-content">Skip to content</a>
