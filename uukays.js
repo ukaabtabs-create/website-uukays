@@ -365,8 +365,13 @@
 
     /* ---------- Mobile navigation ---------- */
     var toggle = document.querySelector(".navbar-toggle");
+    var navPanel = document.querySelector(".navbar-nav");
     function setNavOpen(open) {
         body.classList.toggle("nav-open", open);
+        if (navPanel) {
+            navPanel.setAttribute("aria-hidden", open ? "false" : "true");
+            navPanel.inert = !open;
+        }
         if (open && toggle) toggle.focus();
         if (toggle) {
             toggle.setAttribute("aria-expanded", open ? "true" : "false");
@@ -374,6 +379,7 @@
         }
     }
     if (toggle) {
+        setNavOpen(false);
         toggle.addEventListener("click", function () {
             setNavOpen(!body.classList.contains("nav-open"));
         });
